@@ -170,28 +170,34 @@ Menagerie 그리퍼의 쥐는 힘은 손가락당 약 1.25 N이다(kp 50 N/m × 
 
 ### 기기를 바꾸면 (MuJoCo, CI)
 
-GitHub Actions에서 같은 R1(자세 20개, seed 0)을 push마다 돌리고, 로컬 기준 실행(`results/r1/20261126/mujoco`)과 에피소드 단위로 비교한다. 각 에피소드에 세 가지 해시를 남긴다. 명령 계획(`plan_sha256`), reset 직후 상태(`init_sha256`), 궤적(`traj_sha256`)이다. 마지막 행들은 기준 기기가 만든 계획 파일(`plans.npz`)을 그대로 재생한 결과다. 계획 단계의 차이를 빼고 시뮬레이터만 비교하기 위해서다.
+GitHub Actions에서 같은 R1(자세 20개, seed 0)을 push마다 돌리고, 로컬 기준 실행(`results/r1/20261126/mujoco`)과 에피소드 단위로 비교한다. 에피소드마다 해시 세 개를 남긴다.
 
-| 실행 | CPU | 같은 계획 | 같은 초기 상태 | 같은 궤적 | 같은 판정 | 최대 지표 차이 |
-| :--- | :--- | ---: | ---: | ---: | ---: | :--- |
-| Windows 11 (기준) | AMD Ryzen AI 7 350 | - | - | - | - | - |
-| Windows Server 2025 | Intel Xeon Platinum 8573C | 20/20 | 20/20 | 20/20 | 20/20 | 0 |
-| Windows Server 2025 | AMD EPYC 9V45 | 20/20 | - | 20/20 | 20/20 | 0 |
-| Ubuntu | AMD EPYC 7763 | 0/20 | 20/20 | 0/20 | 20/20 | 4.5e-12 deg |
-| Ubuntu | AMD EPYC 9V45 | 0/20 | - | 0/20 | 20/20 | 9.7e-12 deg |
-| Ubuntu, NumPy AVX-512 dispatch 끔 | AMD EPYC 9V45 | 0/20 | - | 0/20 | 20/20 | 8.0e-12 deg |
-| Ubuntu, 기준 계획 재생 | AMD EPYC 7763 | 20/20 | 20/20 | 0/20 | 20/20 | 3.4e-12 deg |
-| Windows, 기준 계획 재생 | Intel Xeon Platinum 8573C | 20/20 | 20/20 | 20/20 | 20/20 | 0 |
+- `plan_sha256`: 명령 계획
+- `init_sha256`: reset 직후 상태
+- `traj_sha256`: 궤적
 
-"-"는 해당 해시를 기록하기 전의 실행이다. 최대 지표 차이는 모두 손 안 회전(`rot_in_hand_deg`)에서 나왔다.
+manifest에는 CPU, NumPy SIMD dispatch, OpenBLAS가 고른 커널 세트를 기록한다. 아래는 CI 8회 실행에서 관찰한 결과다. 러너 CPU는 실행마다 바뀌었다.
+
+| OS | CPU | OpenBLAS 커널 | NumPy dispatch | run digest | 기준과 같은 계획 | 기준과 같은 궤적 |
+| :--- | :--- | :--- | :--- | :--- | ---: | ---: |
+| Windows 11 (기준) | AMD Ryzen AI 7 350 | SkylakeX | X86_V3 | `f011600b` | - | - |
+| Windows Server 2025 | Intel Xeon Platinum 8573C, AMD EPYC 9V45, 9V74 | SkylakeX | X86_V3 | `f011600b` | 20/20 | 20/20 |
+| Windows, Haswell 커널 강제 | 로컬, EPYC 9V74 | Haswell | X86_V3 | `ae4fa17a` | 0/20 | 0/20 |
+| Ubuntu | AMD EPYC 7763 (AVX-512 없음) | (기록 전) | X86_V3 | `2fc86521` | 0/20 | 0/20 |
+| Ubuntu | AMD EPYC 9V45, 9V74 | SkylakeX | X86_V4, AVX512_ICL | `2f06363a` | 0/20 | 0/20 |
+| Ubuntu, NumPy AVX-512 끔 | AMD EPYC 9V45, 9V74 | SkylakeX | X86_V3 | `e8f48d22` | 0/20 | 0/20 |
+| Ubuntu, Haswell 강제 + AVX-512 끔 | AMD EPYC 9V45 | Haswell | X86_V3 | `2fc86521` | 0/20 | 0/20 |
+| Ubuntu, 기준 계획 재생 | AMD EPYC 7763, 9V45, 9V74 | - | - | `f9c13420` | 20/20 | 0/20 |
+| Windows, 기준 계획 재생 | Intel Xeon 8573C, AMD EPYC 9V45, 9V74 | - | - | `f011600b` | 20/20 | 20/20 |
+
+OpenBLAS 커널은 마지막 실행부터 기록했다. 그 전 실행의 값은 해시가 같다는 점에서 추정한 것이다. reset 직후 상태는 기록한 모든 실행에서 20/20 같았다. 판정은 모든 실행에서 20/20 같았다. 지표 차이는 최대 9.7e-12였다(손 안 회전, deg).
 
 - **같은 기기에서 반복하면 항상 비트 단위로 같다.** CI의 각 R1 단계가 2회 반복으로 이를 강제한다.
-- **Windows에서는 CPU가 달라도 같다.** CPU 3종(AMD 노트북, Intel 서버, AMD 서버)에서 계획과 궤적이 모두 비트 단위로 일치했다.
-- **Linux에서는 CPU 모델마다 비트가 다르다.** CPU를 기록한 실행 가운데 EPYC 9V45 두 번은 서로 같은 해시였다. CPU를 기록하기 전의 두 번도 각각 7763 실행, 9V45 실행과 해시가 같았다. 그러니 Linux에서도 같은 CPU 모델이면 같은 결과로 보인다. 모델이 다르면 계획부터 다르다. Linux용 NumPy는 CPU에 AVX-512가 있으면 그 커널을 쓴다(Windows용은 X86_V3까지). 그런데 AVX-512 dispatch를 꺼도 해시만 바뀌고 일치하지는 않았다. 그러니 AVX-512 하나로는 설명되지 않는다. OpenBLAS의 CPU별 커널 선택이 남은 후보지만 확인하지 않았다.
-- **계획을 비트 단위로 같게 맞춰도 Linux 궤적은 다르다.** 계획과 reset 직후 상태가 같은데도 그렇다. MuJoCo 3.12.0의 Linux 빌드와 Windows 빌드가 같은 입력에서 다른 비트를 낸다는 뜻이다.
+- **같은 OS 안에서 비트를 정하는 것은 CPU 자체가 아니라 소프트웨어가 고르는 커널이다.** 하나는 OpenBLAS가 CPU를 보고 고르는 커널 세트다(AVX-512가 있으면 SkylakeX, 없으면 Haswell). 다른 하나는 Linux에서만 쓰는 NumPy AVX-512 dispatch로, 계획 20개 중 4개를 바꿨다. Ubuntu EPYC 9V45에서 두 가지를 7763과 같게 강제하자 7763의 해시가 비트 단위로 재현됐다. Windows CPU 4종이 일치한 것도 넷 다 AVX-512 CPU라서 SkylakeX 커널을 골랐기 때문으로 보인다(기록한 2종은 SkylakeX). Haswell을 강제하면 로컬과 CI가 함께 다른 해시로 옮겨 간다.
+- **OS가 다르면 맞출 수 없다.** 커널 설정을 같게 해도 계획이 다르다(Haswell 강제 시 Linux ≠ Windows). 계획을 비트 단위로 같게 재생해도 궤적이 다르다. MuJoCo 3.12.0의 Linux 빌드와 Windows 빌드가 같은 입력에서 다른 비트를 낸다. 다만 Linux 빌드의 결과는 CPU 3종에서 같았다.
 - **어느 경우에도 판정은 같고, 지표 차이는 1e-11 이하다.**
 
-그래서 비트 해시는 같은 OS, 같은 wheel 안에서만 회귀 기준으로 쓴다. Linux는 같은 CPU 모델이라는 조건도 붙는다. 기기 사이에서는 판정 일치와 지표 허용오차(1e-6)로 비교한다. CI의 `cross-os` 작업([`tools/ci_cross_os.py`](../tools/ci_cross_os.py))이 이 규칙으로 판정한다. Isaac 쪽은 기기 하나에서만 돌렸다.
+그래서 비트 해시는 회귀 기준으로 쓰되, OS·wheel·BLAS 커널·NumPy dispatch가 같을 때로 한정한다. 기기 사이에서는 판정 일치와 지표 허용오차(1e-6)로 비교한다. CI의 `cross-os` 작업([`tools/ci_cross_os.py`](../tools/ci_cross_os.py))이 이 규칙으로 판정한다. 남은 원인(OS 간 계획 차이가 libm인지 컴파일러인지)은 확인하지 않았다. Isaac 쪽은 기기 하나에서만 돌렸다.
 
 ## 출처 기록
 
