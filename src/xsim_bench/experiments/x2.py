@@ -40,6 +40,8 @@ def run(backend: str, n: int, seed: int, tag: str) -> dict:
                 be.close()
             k = sum(e["success"] for e in episodes)
             cells.append({"friction": mu, "mass": mass, "success": wilson(k, n),
+                          "held": wilson(sum(bool(e.get("held")) for e in episodes), n),
+                          "rot_in_hand_deg": describe(e.get("rot_in_hand_deg") for e in episodes),
                           "failures": dict(Counter(e["failure"] for e in episodes if not e["success"])),
                           "slip_mm": describe(e.get("slip_mm") for e in episodes),
                           "outcomes": [bool(e["success"]) for e in episodes],
