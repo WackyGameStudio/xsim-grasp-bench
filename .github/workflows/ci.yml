@@ -13,10 +13,10 @@ jobs:
         os: [ubuntu-latest, windows-latest]
     runs-on: ${{ matrix.os }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           lfs: true
-      - uses: astral-sh/setup-uv@v6
+      - uses: astral-sh/setup-uv@v10.4.0
       - name: Install
         run: uv sync --locked
       - name: Unit tests
@@ -25,3 +25,20 @@ jobs:
         run: uv run python -m xsim_bench.experiments.k1 --n 200 --seed 0 --tag ci
       - name: R1 (MuJoCo determinism, 20 episodes x 2)
         run: uv run python -m xsim_bench.experiments.x1 --backend mujoco --n 20 --seed 0 --repeat 2 --tag ci
+      - uses: actions/upload-artifact@v7
+        with:
+          name: r1-${{ matrix.os }}
+          path: results/r1/ci/mujoco/summary.json
+
+  # Same-OS repeats must match (R1 above fails otherwise). Across OSes MuJoCo makes no bitwise promise,
+  # so this job only reports whether the run digests agree with each other and with the committed reference.
+  cross-os:
+    needs: test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v7
+        with:
+          path: r1
+      - name: Compare run digests
+        run: python3 tools/ci_cross_os.py r1 results/r1/20261126/mujoco/summary.json >> "$GITHUB_STEP_SUMMARY"

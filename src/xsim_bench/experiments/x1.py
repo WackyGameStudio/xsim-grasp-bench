@@ -148,6 +148,7 @@ def main(argv: list[str] | None = None) -> None:
     print(f"slip p50 {summary['metrics']['slip_mm'].get('p50', float('nan')):.2f} mm, "
           f"ee_err lift p50 {summary['ee_err_mm']['lift'].get('p50', float('nan')):.2f} mm, "
           f"{np.mean([t['physics_steps_per_s'] for t in timings]):.0f} physics steps/s")
+    print(f"run digest {summary['run_digest']}")
     if args.repeat > 1:
         print(f"R1 identical over {args.repeat} repeats: {summary['r1']['identical']}")
         if not summary["r1"]["identical"]:
