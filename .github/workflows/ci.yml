@@ -28,7 +28,9 @@ jobs:
       - uses: actions/upload-artifact@v7
         with:
           name: r1-${{ matrix.os }}
-          path: results/r1/ci/mujoco/summary.json
+          path: |
+            results/r1/ci/mujoco/summary.json
+            results/r1/ci/mujoco/episodes.jsonl
 
   # Same-OS repeats must match (R1 above fails otherwise). Across OSes MuJoCo makes no bitwise promise,
   # so this job only reports whether the run digests agree with each other and with the committed reference.
