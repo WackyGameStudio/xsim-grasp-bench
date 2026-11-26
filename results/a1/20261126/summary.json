@@ -1,0 +1,1145 @@
+{
+ "schema": "xsim-a1/v1",
+ "verdicts": {
+  "match": 49,
+  "fixed": 40,
+  "mismatch": 1
+ },
+ "rows": [
+  {
+   "group": "mass (kg)",
+   "item": "link0",
+   "expected": 0.629769,
+   "usd": 0.6297690272331238,
+   "runtime_before": 0.6297690272331238,
+   "runtime_after": 0.6297690272331238,
+   "verdict": "match",
+   "note": ""
+  },
+  {
+   "group": "principal inertia (rel. err)",
+   "item": "link0",
+   "expected": 0.0,
+   "usd": null,
+   "runtime_before": 1.0709337819089697e-07,
+   "runtime_after": 1.0709337819089697e-07,
+   "verdict": "match",
+   "note": "float32 at runtime"
+  },
+  {
+   "group": "COM offset (m)",
+   "item": "link0",
+   "expected": 0.0,
+   "usd": null,
+   "runtime_before": 2.486711162052907e-09,
+   "runtime_after": 2.486711162052907e-09,
+   "verdict": "match",
+   "note": ""
+  },
+  {
+   "group": "mass (kg)",
+   "item": "link1",
+   "expected": 4.970684,
+   "usd": 4.970684051513672,
+   "runtime_before": 4.970684051513672,
+   "runtime_after": 4.970684051513672,
+   "verdict": "match",
+   "note": ""
+  },
+  {
+   "group": "principal inertia (rel. err)",
+   "item": "link1",
+   "expected": 0.0,
+   "usd": null,
+   "runtime_before": 7.301420515180307e-08,
+   "runtime_after": 7.301420515180307e-08,
+   "verdict": "match",
+   "note": "float32 at runtime"
+  },
+  {
+   "group": "COM offset (m)",
+   "item": "link1",
+   "expected": 0.0,
+   "usd": null,
+   "runtime_before": 1.5463068456965604e-09,
+   "runtime_after": 1.5463068456965604e-09,
+   "verdict": "match",
+   "note": ""
+  },
+  {
+   "group": "mass (kg)",
+   "item": "link2",
+   "expected": 0.646926,
+   "usd": 0.6469259858131409,
+   "runtime_before": 0.6469259858131409,
+   "runtime_after": 0.6469259858131409,
+   "verdict": "match",
+   "note": ""
+  },
+  {
+   "group": "principal inertia (rel. err)",
+   "item": "link2",
+   "expected": 0.0,
+   "usd": null,
+   "runtime_before": 7.752737167115933e-07,
+   "runtime_after": 7.752737167115933e-07,
+   "verdict": "match",
+   "note": "float32 at runtime"
+  },
+  {
+   "group": "COM offset (m)",
+   "item": "link2",
+   "expected": 0.0,
+   "usd": null,
+   "runtime_before": 7.64704945386901e-10,
+   "runtime_after": 7.64704945386901e-10,
+   "verdict": "match",
+   "note": ""
+  },
+  {
+   "group": "mass (kg)",
+   "item": "link3",
+   "expected": 3.228604,
+   "usd": 3.2286040782928467,
+   "runtime_before": 3.2286038398742676,
+   "runtime_after": 3.2286038398742676,
+   "verdict": "match",
+   "note": ""
+  },
+  {
+   "group": "principal inertia (rel. err)",
+   "item": "link3",
+   "expected": 0.0,
+   "usd": null,
+   "runtime_before": 7.356302813142519e-07,
+   "runtime_after": 7.356302813142519e-07,
+   "verdict": "match",
+   "note": "float32 at runtime"
+  },
+  {
+   "group": "COM offset (m)",
+   "item": "link3",
+   "expected": 0.0,
+   "usd": null,
+   "runtime_before": 3.1811048602222885e-09,
+   "runtime_after": 3.1811048602222885e-09,
+   "verdict": "match",
+   "note": ""
+  },
+  {
+   "group": "mass (kg)",
+   "item": "link4",
+   "expected": 3.587895,
+   "usd": 3.587894916534424,
+   "runtime_before": 3.587894916534424,
+   "runtime_after": 3.587894916534424,
+   "verdict": "match",
+   "note": ""
+  },
+  {
+   "group": "principal inertia (rel. err)",
+   "item": "link4",
+   "expected": 0.0,
+   "usd": null,
+   "runtime_before": 1.0455145658070482e-07,
+   "runtime_after": 1.0455145658070482e-07,
+   "verdict": "match",
+   "note": "float32 at runtime"
+  },
+  {
+   "group": "COM offset (m)",
+   "item": "link4",
+   "expected": 0.0,
+   "usd": null,
+   "runtime_before": 8.551480552899983e-10,
+   "runtime_after": 8.551480552899983e-10,
+   "verdict": "match",
+   "note": ""
+  },
+  {
+   "group": "mass (kg)",
+   "item": "link5",
+   "expected": 1.225946,
+   "usd": 1.2259459495544434,
+   "runtime_before": 1.2259459495544434,
+   "runtime_after": 1.2259459495544434,
+   "verdict": "match",
+   "note": ""
+  },
+  {
+   "group": "principal inertia (rel. err)",
+   "item": "link5",
+   "expected": 0.0,
+   "usd": null,
+   "runtime_before": 1.6159453777242065e-07,
+   "runtime_after": 1.6159453777242065e-07,
+   "verdict": "match",
+   "note": "float32 at runtime"
+  },
+  {
+   "group": "COM offset (m)",
+   "item": "link5",
+   "expected": 0.0,
+   "usd": null,
+   "runtime_before": 1.4073013457476098e-09,
+   "runtime_after": 1.4073013457476098e-09,
+   "verdict": "match",
+   "note": ""
+  },
+  {
+   "group": "mass (kg)",
+   "item": "link6",
+   "expected": 1.666555,
+   "usd": 1.6665550470352173,
+   "runtime_before": 1.6665550470352173,
+   "runtime_after": 1.6665550470352173,
+   "verdict": "match",
+   "note": ""
+  },
+  {
+   "group": "principal inertia (rel. err)",
+   "item": "link6",
+   "expected": 0.0,
+   "usd": null,
+   "runtime_before": 4.1413972222030755e-08,
+   "runtime_after": 4.1413972222030755e-08,
+   "verdict": "match",
+   "note": "float32 at runtime"
+  },
+  {
+   "group": "COM offset (m)",
+   "item": "link6",
+   "expected": 0.0,
+   "usd": null,
+   "runtime_before": 9.807774943726122e-10,
+   "runtime_after": 9.807774943726122e-10,
+   "verdict": "match",
+   "note": ""
+  },
+  {
+   "group": "mass (kg)",
+   "item": "link7",
+   "expected": 0.735522,
+   "usd": 0.7355219721794128,
+   "runtime_before": 0.7355219721794128,
+   "runtime_after": 0.7355219721794128,
+   "verdict": "match",
+   "note": ""
+  },
+  {
+   "group": "principal inertia (rel. err)",
+   "item": "link7",
+   "expected": 0.0,
+   "usd": null,
+   "runtime_before": 5.0997924508808165e-08,
+   "runtime_after": 5.0997924508808165e-08,
+   "verdict": "match",
+   "note": "float32 at runtime"
+  },
+  {
+   "group": "COM offset (m)",
+   "item": "link7",
+   "expected": 0.0,
+   "usd": null,
+   "runtime_before": 8.654332464671796e-10,
+   "runtime_after": 8.654332464671796e-10,
+   "verdict": "match",
+   "note": ""
+  },
+  {
+   "group": "mass (kg)",
+   "item": "hand",
+   "expected": 0.73,
+   "usd": 0.7300000190734863,
+   "runtime_before": 0.7300000190734863,
+   "runtime_after": 0.7300000190734863,
+   "verdict": "match",
+   "note": ""
+  },
+  {
+   "group": "principal inertia (rel. err)",
+   "item": "hand",
+   "expected": 0.0,
+   "usd": null,
+   "runtime_before": 4.749745128457272e-08,
+   "runtime_after": 4.749745128457272e-08,
+   "verdict": "match",
+   "note": "float32 at runtime"
+  },
+  {
+   "group": "COM offset (m)",
+   "item": "hand",
+   "expected": 0.0,
+   "usd": null,
+   "runtime_before": 7.068241363206644e-10,
+   "runtime_after": 7.068241363206644e-10,
+   "verdict": "match",
+   "note": ""
+  },
+  {
+   "group": "mass (kg)",
+   "item": "left_finger",
+   "expected": 0.015,
+   "usd": 0.014999999664723873,
+   "runtime_before": 0.014999998733401299,
+   "runtime_after": 0.014999998733401299,
+   "verdict": "match",
+   "note": ""
+  },
+  {
+   "group": "principal inertia (rel. err)",
+   "item": "left_finger",
+   "expected": 0.0,
+   "usd": null,
+   "runtime_before": 4.440938177092957e-08,
+   "runtime_after": 4.440938177092957e-08,
+   "verdict": "match",
+   "note": "float32 at runtime"
+  },
+  {
+   "group": "COM offset (m)",
+   "item": "left_finger",
+   "expected": 0.0,
+   "usd": null,
+   "runtime_before": 0.0,
+   "runtime_after": 0.0,
+   "verdict": "match",
+   "note": ""
+  },
+  {
+   "group": "mass (kg)",
+   "item": "right_finger",
+   "expected": 0.015,
+   "usd": 0.014999999664723873,
+   "runtime_before": 0.014999998733401299,
+   "runtime_after": 0.014999998733401299,
+   "verdict": "match",
+   "note": ""
+  },
+  {
+   "group": "principal inertia (rel. err)",
+   "item": "right_finger",
+   "expected": 0.0,
+   "usd": null,
+   "runtime_before": 4.440938177092957e-08,
+   "runtime_after": 4.440938177092957e-08,
+   "verdict": "match",
+   "note": "float32 at runtime"
+  },
+  {
+   "group": "COM offset (m)",
+   "item": "right_finger",
+   "expected": 0.0,
+   "usd": null,
+   "runtime_before": 0.0,
+   "runtime_after": 0.0,
+   "verdict": "match",
+   "note": ""
+  },
+  {
+   "group": "joint limits (rad / m)",
+   "item": "joint1",
+   "expected": [
+    -2.8973,
+    2.8973
+   ],
+   "usd": [
+    -2.897300087848498,
+    2.897300087848498
+   ],
+   "runtime_before": [
+    -2.8973000049591064,
+    2.8973000049591064
+   ],
+   "runtime_after": [
+    -2.8973000049591064,
+    2.8973000049591064
+   ],
+   "verdict": "match",
+   "note": ""
+  },
+  {
+   "group": "drive stiffness (N*m/rad)",
+   "item": "joint1",
+   "expected": 4500.0,
+   "usd": 4500.0,
+   "runtime_before": 257831.015625,
+   "runtime_after": 4500.0,
+   "verdict": "fixed",
+   "note": "USD value is per degree"
+  },
+  {
+   "group": "drive damping (N*m*s/rad)",
+   "item": "joint1",
+   "expected": 451.0,
+   "usd": 450.0,
+   "runtime_before": 25783.1015625,
+   "runtime_after": 451.0,
+   "verdict": "fixed",
+   "note": ""
+  },
+  {
+   "group": "drive force limit",
+   "item": "joint1",
+   "expected": 87.0,
+   "usd": 87.0,
+   "runtime_before": 87.0,
+   "runtime_after": 87.0,
+   "verdict": "match",
+   "note": ""
+  },
+  {
+   "group": "armature",
+   "item": "joint1",
+   "expected": 0.1,
+   "usd": {
+    "physx": null,
+    "newton": 0.10000000149011612
+   },
+   "runtime_before": 0.0,
+   "runtime_after": 0.10000000149011612,
+   "verdict": "fixed",
+   "note": ""
+  },
+  {
+   "group": "passive joint damping (folded into drive)",
+   "item": "joint1",
+   "expected": 1.0,
+   "usd": {
+    "newton": 0.01745329238474369
+   },
+   "runtime_before": 25333.1015625,
+   "runtime_after": 1.0,
+   "verdict": "fixed",
+   "note": "runtime value = drive damping - servo kd"
+  },
+  {
+   "group": "joint limits (rad / m)",
+   "item": "joint2",
+   "expected": [
+    -1.7628,
+    1.7628
+   ],
+   "usd": [
+    -1.762799988219413,
+    1.762799988219413
+   ],
+   "runtime_before": [
+    -1.7627999782562256,
+    1.7627999782562256
+   ],
+   "runtime_after": [
+    -1.7627999782562256,
+    1.7627999782562256
+   ],
+   "verdict": "match",
+   "note": ""
+  },
+  {
+   "group": "drive stiffness (N*m/rad)",
+   "item": "joint2",
+   "expected": 4500.0,
+   "usd": 4500.0,
+   "runtime_before": 257831.015625,
+   "runtime_after": 4500.0,
+   "verdict": "fixed",
+   "note": "USD value is per degree"
+  },
+  {
+   "group": "drive damping (N*m*s/rad)",
+   "item": "joint2",
+   "expected": 451.0,
+   "usd": 450.0,
+   "runtime_before": 25783.1015625,
+   "runtime_after": 451.0,
+   "verdict": "fixed",
+   "note": ""
+  },
+  {
+   "group": "drive force limit",
+   "item": "joint2",
+   "expected": 87.0,
+   "usd": 87.0,
+   "runtime_before": 87.0,
+   "runtime_after": 87.0,
+   "verdict": "match",
+   "note": ""
+  },
+  {
+   "group": "armature",
+   "item": "joint2",
+   "expected": 0.1,
+   "usd": {
+    "physx": null,
+    "newton": 0.10000000149011612
+   },
+   "runtime_before": 0.0,
+   "runtime_after": 0.10000000149011612,
+   "verdict": "fixed",
+   "note": ""
+  },
+  {
+   "group": "passive joint damping (folded into drive)",
+   "item": "joint2",
+   "expected": 1.0,
+   "usd": {
+    "newton": 0.01745329238474369
+   },
+   "runtime_before": 25333.1015625,
+   "runtime_after": 1.0,
+   "verdict": "fixed",
+   "note": "runtime value = drive damping - servo kd"
+  },
+  {
+   "group": "joint limits (rad / m)",
+   "item": "joint3",
+   "expected": [
+    -2.8973,
+    2.8973
+   ],
+   "usd": [
+    -2.897300087848498,
+    2.897300087848498
+   ],
+   "runtime_before": [
+    -2.8973000049591064,
+    2.8973000049591064
+   ],
+   "runtime_after": [
+    -2.8973000049591064,
+    2.8973000049591064
+   ],
+   "verdict": "match",
+   "note": ""
+  },
+  {
+   "group": "drive stiffness (N*m/rad)",
+   "item": "joint3",
+   "expected": 3500.0,
+   "usd": 3500.0,
+   "runtime_before": 200535.234375,
+   "runtime_after": 3500.0,
+   "verdict": "fixed",
+   "note": "USD value is per degree"
+  },
+  {
+   "group": "drive damping (N*m*s/rad)",
+   "item": "joint3",
+   "expected": 351.0,
+   "usd": 350.0,
+   "runtime_before": 20053.5234375,
+   "runtime_after": 351.0,
+   "verdict": "fixed",
+   "note": ""
+  },
+  {
+   "group": "drive force limit",
+   "item": "joint3",
+   "expected": 87.0,
+   "usd": 87.0,
+   "runtime_before": 87.0,
+   "runtime_after": 87.0,
+   "verdict": "match",
+   "note": ""
+  },
+  {
+   "group": "armature",
+   "item": "joint3",
+   "expected": 0.1,
+   "usd": {
+    "physx": null,
+    "newton": 0.10000000149011612
+   },
+   "runtime_before": 0.0,
+   "runtime_after": 0.10000000149011612,
+   "verdict": "fixed",
+   "note": ""
+  },
+  {
+   "group": "passive joint damping (folded into drive)",
+   "item": "joint3",
+   "expected": 1.0,
+   "usd": {
+    "newton": 0.01745329238474369
+   },
+   "runtime_before": 19703.5234375,
+   "runtime_after": 1.0,
+   "verdict": "fixed",
+   "note": "runtime value = drive damping - servo kd"
+  },
+  {
+   "group": "joint limits (rad / m)",
+   "item": "joint4",
+   "expected": [
+    -3.0718,
+    -0.0698
+   ],
+   "usd": [
+    -3.0717999898504136,
+    -0.0697999999159449
+   ],
+   "runtime_before": [
+    -3.0717999935150146,
+    -0.0697999969124794
+   ],
+   "runtime_after": [
+    -3.0717999935150146,
+    -0.0697999969124794
+   ],
+   "verdict": "match",
+   "note": ""
+  },
+  {
+   "group": "drive stiffness (N*m/rad)",
+   "item": "joint4",
+   "expected": 3500.0,
+   "usd": 3500.0,
+   "runtime_before": 200535.234375,
+   "runtime_after": 3500.0,
+   "verdict": "fixed",
+   "note": "USD value is per degree"
+  },
+  {
+   "group": "drive damping (N*m*s/rad)",
+   "item": "joint4",
+   "expected": 351.0,
+   "usd": 350.0,
+   "runtime_before": 20053.5234375,
+   "runtime_after": 351.0,
+   "verdict": "fixed",
+   "note": ""
+  },
+  {
+   "group": "drive force limit",
+   "item": "joint4",
+   "expected": 87.0,
+   "usd": 87.0,
+   "runtime_before": 87.0,
+   "runtime_after": 87.0,
+   "verdict": "match",
+   "note": ""
+  },
+  {
+   "group": "armature",
+   "item": "joint4",
+   "expected": 0.1,
+   "usd": {
+    "physx": null,
+    "newton": 0.10000000149011612
+   },
+   "runtime_before": 0.0,
+   "runtime_after": 0.10000000149011612,
+   "verdict": "fixed",
+   "note": ""
+  },
+  {
+   "group": "passive joint damping (folded into drive)",
+   "item": "joint4",
+   "expected": 1.0,
+   "usd": {
+    "newton": 0.01745329238474369
+   },
+   "runtime_before": 19703.5234375,
+   "runtime_after": 1.0,
+   "verdict": "fixed",
+   "note": "runtime value = drive damping - servo kd"
+  },
+  {
+   "group": "joint limits (rad / m)",
+   "item": "joint5",
+   "expected": [
+    -2.8973,
+    2.8973
+   ],
+   "usd": [
+    -2.897300087848498,
+    2.897300087848498
+   ],
+   "runtime_before": [
+    -2.8973000049591064,
+    2.8973000049591064
+   ],
+   "runtime_after": [
+    -2.8973000049591064,
+    2.8973000049591064
+   ],
+   "verdict": "match",
+   "note": ""
+  },
+  {
+   "group": "drive stiffness (N*m/rad)",
+   "item": "joint5",
+   "expected": 2000.0,
+   "usd": 2000.0,
+   "runtime_before": 114591.5625,
+   "runtime_after": 2000.0,
+   "verdict": "fixed",
+   "note": "USD value is per degree"
+  },
+  {
+   "group": "drive damping (N*m*s/rad)",
+   "item": "joint5",
+   "expected": 201.0,
+   "usd": 200.0,
+   "runtime_before": 11459.15625,
+   "runtime_after": 201.0,
+   "verdict": "fixed",
+   "note": ""
+  },
+  {
+   "group": "drive force limit",
+   "item": "joint5",
+   "expected": 12.0,
+   "usd": 12.0,
+   "runtime_before": 12.0,
+   "runtime_after": 12.0,
+   "verdict": "match",
+   "note": ""
+  },
+  {
+   "group": "armature",
+   "item": "joint5",
+   "expected": 0.1,
+   "usd": {
+    "physx": null,
+    "newton": 0.10000000149011612
+   },
+   "runtime_before": 0.0,
+   "runtime_after": 0.10000000149011612,
+   "verdict": "fixed",
+   "note": ""
+  },
+  {
+   "group": "passive joint damping (folded into drive)",
+   "item": "joint5",
+   "expected": 1.0,
+   "usd": {
+    "newton": 0.01745329238474369
+   },
+   "runtime_before": 11259.15625,
+   "runtime_after": 1.0,
+   "verdict": "fixed",
+   "note": "runtime value = drive damping - servo kd"
+  },
+  {
+   "group": "joint limits (rad / m)",
+   "item": "joint6",
+   "expected": [
+    -0.0175,
+    3.7525
+   ],
+   "usd": [
+    -0.01749999978815516,
+    3.752499969733032
+   ],
+   "runtime_before": [
+    -0.017500000074505806,
+    3.752500057220459
+   ],
+   "runtime_after": [
+    -0.017500000074505806,
+    3.752500057220459
+   ],
+   "verdict": "match",
+   "note": ""
+  },
+  {
+   "group": "drive stiffness (N*m/rad)",
+   "item": "joint6",
+   "expected": 2000.0,
+   "usd": 2000.0,
+   "runtime_before": 114591.5625,
+   "runtime_after": 2000.0,
+   "verdict": "fixed",
+   "note": "USD value is per degree"
+  },
+  {
+   "group": "drive damping (N*m*s/rad)",
+   "item": "joint6",
+   "expected": 201.0,
+   "usd": 200.0,
+   "runtime_before": 11459.15625,
+   "runtime_after": 201.0,
+   "verdict": "fixed",
+   "note": ""
+  },
+  {
+   "group": "drive force limit",
+   "item": "joint6",
+   "expected": 12.0,
+   "usd": 12.0,
+   "runtime_before": 12.0,
+   "runtime_after": 12.0,
+   "verdict": "match",
+   "note": ""
+  },
+  {
+   "group": "armature",
+   "item": "joint6",
+   "expected": 0.1,
+   "usd": {
+    "physx": null,
+    "newton": 0.10000000149011612
+   },
+   "runtime_before": 0.0,
+   "runtime_after": 0.10000000149011612,
+   "verdict": "fixed",
+   "note": ""
+  },
+  {
+   "group": "passive joint damping (folded into drive)",
+   "item": "joint6",
+   "expected": 1.0,
+   "usd": {
+    "newton": 0.01745329238474369
+   },
+   "runtime_before": 11259.15625,
+   "runtime_after": 1.0,
+   "verdict": "fixed",
+   "note": "runtime value = drive damping - servo kd"
+  },
+  {
+   "group": "joint limits (rad / m)",
+   "item": "joint7",
+   "expected": [
+    -2.8973,
+    2.8973
+   ],
+   "usd": [
+    -2.897300087848498,
+    2.897300087848498
+   ],
+   "runtime_before": [
+    -2.8973000049591064,
+    2.8973000049591064
+   ],
+   "runtime_after": [
+    -2.8973000049591064,
+    2.8973000049591064
+   ],
+   "verdict": "match",
+   "note": ""
+  },
+  {
+   "group": "drive stiffness (N*m/rad)",
+   "item": "joint7",
+   "expected": 2000.0,
+   "usd": 2000.0,
+   "runtime_before": 114591.5625,
+   "runtime_after": 2000.0,
+   "verdict": "fixed",
+   "note": "USD value is per degree"
+  },
+  {
+   "group": "drive damping (N*m*s/rad)",
+   "item": "joint7",
+   "expected": 201.0,
+   "usd": 200.0,
+   "runtime_before": 11459.15625,
+   "runtime_after": 201.0,
+   "verdict": "fixed",
+   "note": ""
+  },
+  {
+   "group": "drive force limit",
+   "item": "joint7",
+   "expected": 12.0,
+   "usd": 12.0,
+   "runtime_before": 12.0,
+   "runtime_after": 12.0,
+   "verdict": "match",
+   "note": ""
+  },
+  {
+   "group": "armature",
+   "item": "joint7",
+   "expected": 0.1,
+   "usd": {
+    "physx": null,
+    "newton": 0.10000000149011612
+   },
+   "runtime_before": 0.0,
+   "runtime_after": 0.10000000149011612,
+   "verdict": "fixed",
+   "note": ""
+  },
+  {
+   "group": "passive joint damping (folded into drive)",
+   "item": "joint7",
+   "expected": 1.0,
+   "usd": {
+    "newton": 0.01745329238474369
+   },
+   "runtime_before": 11259.15625,
+   "runtime_after": 1.0,
+   "verdict": "fixed",
+   "note": "runtime value = drive damping - servo kd"
+  },
+  {
+   "group": "joint limits (rad / m)",
+   "item": "finger_joint1",
+   "expected": [
+    0.0,
+    0.04
+   ],
+   "usd": [
+    0.0,
+    0.03999999910593033
+   ],
+   "runtime_before": [
+    0.0,
+    0.03999999910593033
+   ],
+   "runtime_after": [
+    0.0,
+    0.03999999910593033
+   ],
+   "verdict": "match",
+   "note": ""
+  },
+  {
+   "group": "drive stiffness (N/m)",
+   "item": "finger_joint1",
+   "expected": 50.0,
+   "usd": 0.0,
+   "runtime_before": 0.0,
+   "runtime_after": 50.0,
+   "verdict": "fixed",
+   "note": "USD value is per metre; tendon servo split (actuator actuator8 on tendon split (coef 0.5))"
+  },
+  {
+   "group": "drive damping (N*s/m)",
+   "item": "finger_joint1",
+   "expected": 6.0,
+   "usd": 0.0,
+   "runtime_before": 0.0,
+   "runtime_after": 6.0,
+   "verdict": "fixed",
+   "note": ""
+  },
+  {
+   "group": "drive force limit",
+   "item": "finger_joint1",
+   "expected": 50.0,
+   "usd": Infinity,
+   "runtime_before": 3.4028234663852886e+38,
+   "runtime_after": 50.0,
+   "verdict": "fixed",
+   "note": ""
+  },
+  {
+   "group": "armature",
+   "item": "finger_joint1",
+   "expected": 0.1,
+   "usd": {
+    "physx": null,
+    "newton": 0.10000000149011612
+   },
+   "runtime_before": 0.0,
+   "runtime_after": 0.10000000149011612,
+   "verdict": "fixed",
+   "note": ""
+  },
+  {
+   "group": "passive joint damping (folded into drive)",
+   "item": "finger_joint1",
+   "expected": 1.0,
+   "usd": {
+    "newton": 1.0
+   },
+   "runtime_before": -5.0,
+   "runtime_after": 1.0,
+   "verdict": "fixed",
+   "note": "runtime value = drive damping - servo kd"
+  },
+  {
+   "group": "joint limits (rad / m)",
+   "item": "finger_joint2",
+   "expected": [
+    0.0,
+    0.04
+   ],
+   "usd": [
+    0.0,
+    0.03999999910593033
+   ],
+   "runtime_before": [
+    0.0,
+    0.03999999910593033
+   ],
+   "runtime_after": [
+    0.0,
+    0.03999999910593033
+   ],
+   "verdict": "match",
+   "note": ""
+  },
+  {
+   "group": "drive stiffness (N/m)",
+   "item": "finger_joint2",
+   "expected": 50.0,
+   "usd": 0.0,
+   "runtime_before": 0.0,
+   "runtime_after": 50.0,
+   "verdict": "fixed",
+   "note": "USD value is per metre; tendon servo split (actuator actuator8 on tendon split (coef 0.5))"
+  },
+  {
+   "group": "drive damping (N*s/m)",
+   "item": "finger_joint2",
+   "expected": 6.0,
+   "usd": 0.0,
+   "runtime_before": 0.0,
+   "runtime_after": 6.0,
+   "verdict": "fixed",
+   "note": ""
+  },
+  {
+   "group": "drive force limit",
+   "item": "finger_joint2",
+   "expected": 50.0,
+   "usd": Infinity,
+   "runtime_before": 3.4028234663852886e+38,
+   "runtime_after": 50.0,
+   "verdict": "fixed",
+   "note": ""
+  },
+  {
+   "group": "armature",
+   "item": "finger_joint2",
+   "expected": 0.1,
+   "usd": {
+    "physx": null,
+    "newton": 0.10000000149011612
+   },
+   "runtime_before": 0.0,
+   "runtime_after": 0.10000000149011612,
+   "verdict": "fixed",
+   "note": ""
+  },
+  {
+   "group": "passive joint damping (folded into drive)",
+   "item": "finger_joint2",
+   "expected": 1.0,
+   "usd": {
+    "newton": 1.0
+   },
+   "runtime_before": -5.0,
+   "runtime_after": 1.0,
+   "verdict": "fixed",
+   "note": "runtime value = drive damping - servo kd"
+  },
+  {
+   "group": "finger coupling",
+   "item": "equality finger_joint1 = finger_joint2",
+   "expected": "coupled",
+   "usd": "NewtonMimicAPI on 1 joint(s)",
+   "runtime_before": {
+    "finger_joint1": 0.03999985754489899,
+    "finger_joint2": 0.03999984636902809,
+    "coupled": false
+   },
+   "runtime_after": {
+    "finger_joint1": 0.020146582275629044,
+    "finger_joint2": 0.020146390423178673,
+    "coupled": false
+   },
+   "verdict": "mismatch",
+   "note": "only finger_joint2 driven for 0.5 s; finger_joint1 must follow"
+  },
+  {
+   "group": "dynamics vs MuJoCo",
+   "item": "hold home 1 s, max arm error (mrad)",
+   "expected": 6.581605738557888,
+   "usd": null,
+   "runtime_before": 0.618956342805177,
+   "runtime_after": 6.802336312830448,
+   "verdict": "fixed",
+   "note": "relative difference before +90.6%, after +3.4%"
+  },
+  {
+   "group": "dynamics vs MuJoCo",
+   "item": "joint4 +0.3 rad step, max arm error after 1 s (mrad)",
+   "expected": 6.119236864684961,
+   "usd": null,
+   "runtime_before": 0.6368039757944643,
+   "runtime_after": 6.338940467685461,
+   "verdict": "fixed",
+   "note": "relative difference before +89.6%, after +3.6%"
+  }
+ ],
+ "usd_counts": {
+  "MjcActuator": 0,
+  "MjcTendon": 0,
+  "PhysxTendon_api": 0,
+  "NewtonMimicAPI": 1
+ },
+ "dynamics": {
+  "mujoco": {
+   "hold_home_err_rad": [
+    -1.5366665504998884e-09,
+    0.006581605738557888,
+    -1.780059313525764e-06,
+    -0.006312777347422083,
+    -0.0003344762223196703,
+    -0.0011410963105460414,
+    2.0938841660544938e-08
+   ],
+   "hold_home_max_abs_mrad": 6.581605738557888,
+   "step_j4_err_rad": [
+    7.19480158415951e-09,
+    0.006119236864684961,
+    -1.6417930398782937e-06,
+    -0.00573756044718321,
+    -0.00032061069739291006,
+    -0.001346404387863931,
+    -5.347266202049283e-07
+   ],
+   "step_j4_max_abs_mrad": 6.119236864684961
+  },
+  "isaac_before": {
+   "hold_home_err_rad": [
+    -0.0001278973650187254,
+    0.000618956342805177,
+    9.674595276010223e-06,
+    -0.000220828018188568,
+    5.887201041332446e-05,
+    -1.3299026489166366e-05,
+    -1.6403198244141493e-08
+   ],
+   "hold_home_max_abs_mrad": 0.618956342805177,
+   "step_j4_err_rad": [
+    -0.00011682547483360395,
+    0.0006368039757944643,
+    7.525361525040353e-06,
+    -0.0003081369018556046,
+    7.349474617512897e-05,
+    -9.936813354483043e-05,
+    -1.6403198244141493e-08
+   ],
+   "step_j4_max_abs_mrad": 0.6368039757944643
+  },
+  "isaac_after": {
+   "hold_home_err_rad": [
+    -1.195786921925901e-06,
+    0.006802336312830448,
+    2.5440767785767093e-06,
+    -0.006323986015319916,
+    -0.00033078272826969624,
+    -0.0011534166717528382,
+    -2.093763351440625e-05
+   ],
+   "hold_home_max_abs_mrad": 6.802336312830448,
+   "step_j4_err_rad": [
+    -1.1488465361253475e-06,
+    0.006338940467685461,
+    2.2470139811048284e-06,
+    -0.005757431945800917,
+    -0.00031635857885703444,
+    -0.0013400984191893617,
+    -2.6778888702394532e-05
+   ],
+   "step_j4_max_abs_mrad": 6.338940467685461
+  }
+ }
+}

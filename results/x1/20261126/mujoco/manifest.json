@@ -1,7 +1,7 @@
 {
  "schema": "xsim-manifest/v1",
  "experiment": "x1",
- "created_utc": "2026-11-26T09:50:37+00:00",
+ "created_utc": "2026-11-26T10:03:59+00:00",
  "params": {
   "backend": "mujoco",
   "n": 200,
@@ -43,8 +43,15 @@
   }
  },
  "git": {
-  "commit": "3af7945c39526e47d2b9b325ee019ed864a17482",
-  "dirty": true
+  "commit": "a8b8c9f3e3a60d8904f517591b7e55ff484237b2",
+  "code_dirty": false,
+  "code_paths": [
+   "src",
+   "tools",
+   "assets/franka_emika_panda",
+   "pyproject.toml",
+   "uv.lock"
+  ]
  },
  "assets": {
   "panda_mjcf": {
@@ -76,12 +83,12 @@
  },
  "timing": [
   {
-   "backend_build_s": 0.4719918000046164,
-   "total_s": 67.24537980003515,
-   "planning_s": 43.632788300397806,
-   "simulation_s": 23.612591499637347,
+   "backend_build_s": 0.561341899971012,
+   "total_s": 83.94823520001955,
+   "planning_s": 55.03885059984168,
+   "simulation_s": 28.909384600177873,
    "physics_steps": 620000,
-   "physics_steps_per_s": 26257.17723569318
+   "physics_steps_per_s": 21446.323004613016
   }
  ]
 }

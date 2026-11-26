@@ -1,10 +1,10 @@
 {
  "schema": "xsim-manifest/v1",
  "experiment": "x2",
- "created_utc": "2026-11-26T09:33:20+00:00",
+ "created_utc": "2026-11-26T10:07:52+00:00",
  "params": {
   "backend": "mujoco",
-  "n_per_cell": 30,
+  "n_per_cell": 20,
   "seed": 1,
   "base_task": {
    "cube_size": 0.05,
@@ -41,8 +41,15 @@
   }
  },
  "git": {
-  "commit": "d1d0bcb09b04b6c1cba115061562ad22849f6ca9",
-  "dirty": true
+  "commit": "a8b8c9f3e3a60d8904f517591b7e55ff484237b2",
+  "code_dirty": true,
+  "code_paths": [
+   "src",
+   "tools",
+   "assets/franka_emika_panda",
+   "pyproject.toml",
+   "uv.lock"
+  ]
  },
  "assets": {
   "panda_mjcf": {

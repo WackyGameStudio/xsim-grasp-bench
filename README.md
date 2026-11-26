@@ -1,58 +1,80 @@
 # Cross-Sim Grasp Bench
 
-> Same robot asset, same controller, same timestep — MuJoCo vs Isaac Sim, measured headless over N trials
+> Same robot asset, same controller, same timestep — MuJoCo vs Isaac Sim (PhysX), measured headless over hundreds of paired trials
 
-공개 로봇팔(MuJoCo Menagerie Franka Panda)의 파지 작업을 **같은 자산·같은 제어기·같은 시간 간격**으로 MuJoCo와 Isaac Sim에서 반복하고, 두 시뮬레이터가 어디서 다른 판정을 내리는지 수치로 보여 주는 검증 벤치입니다. (개발 중)
+공개 로봇팔(MuJoCo Menagerie Franka Panda)의 파지 작업을 MuJoCo와 Isaac Sim에서 반복하는 검증 벤치입니다. 두 시뮬레이터에 **같은 자산, 같은 열린 루프 명령, 같은 시간 간격**을 넣고, 어디서 다른 판정을 내리는지 수치로 보여 줍니다. 그 과정에서 MJCF → USD 변환기의 단위 오류를 찾아 보정했고, 보정 전후 차이를 측정했습니다.
 
-## 진행 상황
+## 한눈에
 
-| 단계 | 내용 | 상태 |
+| 질문 | 결과 | 상세 |
 | :--- | :--- | :--- |
-| G-C0 | MJCF → USD 변환 스파이크: 변환기 보정 항목 4개 발견 | ✅ [docs/mjcf_import_spike.md](docs/mjcf_import_spike.md) |
-| K1 | 운동학 교차 검증: MJCF에서 직접 만든 NumPy FK vs MuJoCo | ✅ MuJoCo 열 (아래) · Isaac 열 예정 |
-| K2 | IK 도달률 맵 | 예정 |
-| A1 | 자산 일치 검사 (MJCF vs USD vs PhysX 런타임, 보정 전/후) | 예정 |
-| X1 | 무작위 물체 자세 N회 파지: 성공률·오차 분포·쌍대 비교 | 예정 |
-| R1 | 결정론 (같은 seed → 같은 결과) | 예정 |
+| 변환한 자산이 원본과 같은가 (A1) | Isaac MJCF importer 출력에서 **팔 drive 게인이 57.3배(180/π) 과대**였다. armature, 수동 감쇠, 그리퍼 구동도 빠져 있었다. MJCF에서 다시 계산해 보정하자 PhysX 런타임 값이 원본과 일치했고, 정적 처짐도 MuJoCo와 3% 이내로 맞았다(보정 전에는 10분의 1) | [A1](docs/experiments.md#a1--자산-변환-검사) |
+| 운동학이 같은가 (K1) | 직접 짠 NumPy FK 대비 MuJoCo 오차 **1.6e-15 m**, Isaac(PhysX, float32) <!-- K1_ISAAC_SHORT --> | [K1](docs/experiments.md#k1--운동학-교차-검증) |
+| 같은 명령, 같은 자세 200개에서 판정이 같은가 (X1) | 성공률 MuJoCo **194/200**, Isaac **200/200**. 같은 자세 기준 일치율 97%, 불일치 6건은 모두 "MuJoCo만 실패"(exact McNemar p = 0.031). 큐브가 손에 들려 있는지(held)로 보면 둘 다 200/200 | [X1](docs/experiments.md#x1--같은-자세-같은-명령-두-시뮬레이터) |
+| 차이는 어디서 오나 | 팔 추종 오차는 거의 같다(lift 시점 p50 9.3 vs 9.5 mm). 차이는 **접촉**에서 난다. 들어 올리는 동안 큐브가 손 안에서 MuJoCo는 6.5 mm 밀리고 14° 돌며, Isaac은 0.07 mm, 0.1°다. MuJoCo 실패 6건은 모두 로봇에 가까운 띠(x < 0.40 m)에 몰려 있다 | [X1](docs/experiments.md#x1--같은-자세-같은-명령-두-시뮬레이터) |
+| 어떤 조건에서 갈라지나 (X2) | <!-- X2_SHORT --> | [X2](docs/experiments.md#x2--어디서-갈라지나-마찰--질량) |
+| 보정하지 않았다면 (ablation) | <!-- NOFIX_SHORT --> | [X1 ablation](docs/experiments.md#x1-ablation--보정-없이-돌렸다면) |
+| 재현되는가 (R1) | 같은 seed로 반복하면 MuJoCo는 궤적 해시가 일치한다. Isaac <!-- R1_ISAAC_SHORT --> | [R1](docs/experiments.md#r1--결정론) |
 
-## K1 — 운동학 교차 검증 (MuJoCo 열)
+<!-- GIF -->
 
-MJCF 형식 규칙만으로 짠 NumPy FK를 MuJoCo 컴파일 모델과 비교했다. 조건은 관절 한계 안의 균일 무작위 자세 1,000개, seed 0. 결과는 [results/k1/20261126](results/k1/20261126/summary.json)에 있다.
+![X1 paired comparison](results/x1/20261126/compare_mujoco_isaac/compare.png)
 
-| 지표 (링크 11개 전체) | 최대 | p99 |
-| :--- | ---: | ---: |
-| 링크 원점 위치 오차 | 1.6e-15 m | 1.1e-15 m |
-| 링크 자세 오차 | 1.5e-15 rad | 1.1e-15 rad |
-| TCP 위치 오차 | 1.7e-15 m | 1.4e-15 m |
-| TCP 기하 Jacobian 성분 차이 (vs `mj_jac`) | 4.9e-15 | 3.9e-15 |
-
-오차가 부동소수점 반올림 수준이다. 이 운동학 층을 시뮬레이터와 무관한 기준으로 쓸 수 있다는 뜻이다. TCP는 flange(`hand` 원점)에서 z로 103.4 mm 떨어진 점이다.
-
-## 구조
+## 설계
 
 ```
-assets/franka_emika_panda/   Menagerie 고정 커밋 사본 (Apache-2.0, SOURCE.md)
-src/xsim_bench/
-  kinematics/   MJCF 리더(기본 클래스 해석 포함), FK, 기하 Jacobian — numpy만 사용
-  experiments/  K1, ... (results/<exp>/<tag>/manifest.json + summary.json)
-  spatial.py    회전 유틸 (quaternion w,x,y,z)
-  robot.py      Panda 정의 (관절, TCP, home)
-  manifest.py   결과 출처 기록 (git, 자산 SHA-256, 버전)
-tests/          pytest
-docs/           설계·실험 기록
+MJCF (Menagerie Panda, pinned) ──┬── MuJoCo 3.12 (MjSpec + cube)
+                                 └── Isaac MJCF importer → USD → fixups (from MJCF) → Isaac Sim 6.2 / PhysX
+                                                     ▲
+common Python (numpy only): MJCF reader · FK/Jacobian · DLS IK · open-loop pick plan · metrics · stats
+                                                     ▼
+            per-episode JSONL (same schema) → paired comparison (2x2, McNemar, distributions)
 ```
 
-설계 원칙:
-- **제어·운동학은 시뮬레이터 밖 공통 Python (numpy만 의존).** 차이의 원인을 물리·자산·구동 모델로 좁히기 위해서다. 같은 코드가 Isaac Sim의 Python 안에서도 돈다.
-- **자산 원본은 하나(MJCF).** Isaac Sim은 MJCF importer로 변환한 USD를 쓰고, 변환 손실은 A1이 측정한다.
-- **정답이 없는 비교는 "누가 맞나"가 아니라 불일치와 민감도로 서술한다.** 해석적 정답이 있는 층은 운동학(K1)뿐이다.
+- **제어기는 시뮬레이터 밖에 있고 열린 루프다.** 큐브 자세로부터 IK로 제어 주기마다의 관절 목표 표를 만들고, 두 시뮬레이터에 똑같이 넣는다. 피드백 제어였다면 제어기가 차이를 흡수해 버린다.
+- **자산 원본은 하나(MJCF)다.** 변환 손실은 A1이 잰다. 보정값은 하드코딩하지 않고 MJCF에서 다시 계산한다.
+- **지표는 시뮬레이터가 보고한 관절각과 큐브 자세만으로 계산한다.** TCP는 측정 관절각에 같은 FK를 적용해 얻는다.
+- **결과마다 manifest를 남긴다.** seed, git 커밋, 자산 SHA-256, 시뮬레이터 버전·설정, 보정 내역이 들어간다.
+
+자세한 대응표(구동 모델, 마찰 결합 규칙 등)는 [docs/design.md](docs/design.md)에 있다.
 
 ## 실행
 
 ```powershell
+# MuJoCo 쪽 (numpy + mujoco)
 uv sync
 uv run pytest
 uv run python -m xsim_bench.experiments.k1 --n 1000 --seed 0
+uv run python -m xsim_bench.experiments.x1 --backend mujoco --n 200 --seed 0
+```
+
+```powershell
+# Isaac Sim 쪽 (Isaac Sim 6.2 Python 환경에서, EULA 동의 후)
+$env:OMNI_KIT_ACCEPT_EULA = "YES"
+<isaac-python> tools/isaac_entry.py convert          # MJCF -> USD (assets/usd/, git 제외)
+<isaac-python> tools/isaac_entry.py a1
+<isaac-python> tools/isaac_entry.py x1 --backend isaac --n 200 --seed 0
+```
+
+```powershell
+# 비교와 그림 (프로젝트 환경)
+uv run python -m xsim_bench.experiments.compare --tag 20261126
+```
+
+## 구조
+
+```
+assets/franka_emika_panda/   Menagerie 고정 사본 (Apache-2.0, SOURCE.md)
+src/xsim_bench/
+  kinematics/   MJCF 리더, FK, 기하 Jacobian, DLS IK        (numpy)
+  control/      열린 루프 파지 계획                          (numpy)
+  episode.py    에피소드 실행, 시뮬레이터 무관 지표          (numpy)
+  backends/     MuJoCo, Isaac Sim (같은 인터페이스)
+  isaac/        MJCF→USD 변환, 보정(fixups), PhysX 장면
+  experiments/  K1, K2, A1, X1(+R1), X2, compare
+tools/          isaac_entry.py (Isaac Python 진입점), render_traj.py (GIF), spike_gc0/
+results/        실험별 manifest.json, summary.json, episodes.jsonl, 그림
+docs/           design.md, experiments.md, mjcf_import_spike.md
 ```
 
 ## 버전
@@ -61,14 +83,17 @@ uv run python -m xsim_bench.experiments.k1 --n 1000 --seed 0
 | :--- | :--- |
 | Python | 3.12 |
 | MuJoCo | 3.12.0 |
-| Isaac Sim | 6.2.0 (MJCF importer 3.13.0) — 별도 환경 |
+| Isaac Sim | 6.2.0, `isaacsim.asset.importer.mjcf` 3.13.0 (mujoco-usd-converter 0.6.1), PhysX TGS, CPU |
 | 로봇 모델 | MuJoCo Menagerie `franka_emika_panda` @ `eea4c74` |
+| 하드웨어 | RTX 5060 Laptop 8 GB, Windows 11 |
 
 ## 한계
 
-- 시뮬레이터 간 비교(sim-to-sim)이며 실물 로봇 검증은 없다.
-- 수치는 Menagerie 모델 기준이고, 실물 Franka와의 일치는 다루지 않는다.
-- Isaac Sim은 8GB GPU 노트북에서 소형 씬만 실행한다 (공식 최소 사양 16GB 미달).
+- 시뮬레이터 간 비교(sim-to-sim)이며 실물 로봇 검증은 없다. 따라서 "어느 쪽이 맞나"가 아니라 **불일치와 민감도**를 보고한다.
+- 수치는 Menagerie 모델 기준이다. 이 모델의 그리퍼는 손가락당 약 1.25 N으로 실물보다 훨씬 약하다.
+- 작업은 위에서 잡기 하나, 물체는 5 cm 정육면체 하나다.
+- Isaac Sim은 8 GB GPU 노트북에서 CPU PhysX로 돌렸다(공식 최소 사양 16 GB 미달). 속도 수치(MuJoCo 약 21,000 vs Isaac 약 210 physics steps/s, Python 루프 포함)는 같은 PC에서 다른 작업과 함께 측정한 참고값이다.
+- CI(`.github/workflows/ci.yml`)는 MuJoCo 계층만 대상으로 하며, 공개 미러가 생기기 전이라 아직 실행되지 않았다.
 
 ## 라이선스
 

@@ -1,0 +1,94 @@
+{
+ "schema": "xsim-manifest/v1",
+ "experiment": "traj",
+ "created_utc": "2026-11-26T10:08:06+00:00",
+ "params": {
+  "backend": "mujoco",
+  "n": 200,
+  "seed": 0,
+  "repeat": 1,
+  "backend_kwargs": {},
+  "task": {
+   "cube_size": 0.05,
+   "cube_mass": 0.1,
+   "friction": 1.0,
+   "region_x": [
+    0.35,
+    0.65
+   ],
+   "region_y": [
+    -0.25,
+    0.25
+   ],
+   "region_yaw": [
+    -0.7853981633974483,
+    0.7853981633974483
+   ],
+   "pregrasp_height": 0.1,
+   "lift_height": 0.15,
+   "success_height": 0.1,
+   "success_radius": 0.02,
+   "gripper_open": 0.04,
+   "gripper_closed": 0.0,
+   "durations": {
+    "settle": 0.2,
+    "pregrasp": 2.0,
+    "descend": 1.0,
+    "close": 0.8,
+    "lift": 1.2,
+    "hold": 1.0
+   },
+   "physics_dt": 0.002,
+   "control_dt": 0.02
+  }
+ },
+ "git": {
+  "commit": "a8b8c9f3e3a60d8904f517591b7e55ff484237b2",
+  "code_dirty": true,
+  "code_paths": [
+   "src",
+   "tools",
+   "assets/franka_emika_panda",
+   "pyproject.toml",
+   "uv.lock"
+  ]
+ },
+ "assets": {
+  "panda_mjcf": {
+   "path": "assets/franka_emika_panda/panda.xml",
+   "sha256": "c047a49f3c770ff2393e2a74f7e0fbd9d99080a305407254f8ff53ac053cde3b"
+  }
+ },
+ "versions": {
+  "python": "3.12.13",
+  "numpy": "2.5.5",
+  "mujoco": "3.12.0"
+ },
+ "platform": "Windows-11-10.0.26300-SP0",
+ "simulator_settings": {
+  "timestep": 0.002,
+  "integrator": 3,
+  "cone": 0,
+  "solver": 2,
+  "iterations": 100,
+  "substeps": 10,
+  "friction": {
+   "sliding_all_geoms": 1.0,
+   "torsional": 0.005,
+   "rolling": 0.0001,
+   "combine": "max (MuJoCo); every geom set to the same value"
+  },
+  "gripper": "Menagerie tendon actuator (kp 100 N/m on mean opening, kd 10)",
+  "arm": "Menagerie position actuators (kp 4500/3500/2000, kd = kp/10)"
+ },
+ "timing": [
+  {
+   "backend_build_s": 0.43480889999773353,
+   "total_s": 0.5050507000414655,
+   "planning_s": 0.3341496000648476,
+   "simulation_s": 0.17090109997661784,
+   "physics_steps": 6200,
+   "physics_steps_per_s": 36278.291952762534
+  }
+ ]
+}
