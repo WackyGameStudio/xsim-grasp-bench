@@ -15,7 +15,7 @@ from dataclasses import replace
 
 import numpy as np
 
-from ..manifest import build_manifest, write_json
+from ..manifest import build_manifest, git_state, write_json
 from ..paths import RESULTS_DIR
 from ..robot import PANDA_MJCF
 from ..stats import describe, wilson
@@ -27,6 +27,7 @@ MASSES = (0.05, 0.1, 0.2, 0.4)
 
 
 def run(backend: str, n: int, seed: int, tag: str) -> dict:
+    git_at_start = git_state()
     base = TaskSpec()
     out = RESULTS_DIR / "x2" / tag / backend
     out.mkdir(parents=True, exist_ok=True)
@@ -55,6 +56,7 @@ def run(backend: str, n: int, seed: int, tag: str) -> dict:
     manifest = build_manifest("x2", {"backend": backend, "n_per_cell": n, "seed": seed, "base_task": base.to_dict()},
                               {"panda_mjcf": PANDA_MJCF}, versions)
     manifest["simulator_settings"] = settings
+    manifest["git_at_start"] = git_at_start
     write_json(out / "manifest.json", manifest)
     (out / "cells.partial.jsonl").unlink(missing_ok=True)
     return summary
@@ -95,8 +97,9 @@ def plot(tag: str, backends=("mujoco", "isaac")) -> None:
             ax.set_title(f"{name}: success rate")
         for i in range(g.shape[0]):
             for j in range(g.shape[1]):
+                dark = name != "difference" and g[i, j] < 0.6
                 ax.text(j, i, f"{g[i, j]:+.2f}" if name == "difference" else f"{g[i, j]:.2f}",
-                        ha="center", va="center", color="w" if name != "difference" else "k", fontsize=9)
+                        ha="center", va="center", color="w" if dark else "k", fontsize=9)
         ax.set_xticks(range(len(s0["masses"])), [f"{m:g}" for m in s0["masses"]])
         ax.set_yticks(range(len(s0["frictions"])), [f"{f:g}" for f in s0["frictions"]])
         ax.set_xlabel("cube mass (kg)")

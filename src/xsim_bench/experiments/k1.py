@@ -136,6 +136,17 @@ def main_isaac(argv: list[str] | None = None) -> None:
     t0 = time.perf_counter()
     isaac = isaac_fk_batch(qs, model.body_names)
     t_is = time.perf_counter() - t0
+    # The fixed base (link0) is not exactly at the origin in PhysX: the world joint is solved as a constraint and
+    # yields slightly under the arm's weight. Expressing every link in Isaac's own link0 frame separates that from
+    # the forward kinematics (in the reference, link0 is the world frame).
+    base = model.body_names.index("link0")
+    R0 = isaac["rot"][:, base]
+    p0 = isaac["pos"][:, base]
+    base_frame = {
+        "pos": np.einsum("nji,nbj->nbi", R0, isaac["pos"] - p0[:, None, :]),
+        "rot": np.einsum("nji,nbjk->nbik", R0, isaac["rot"]),
+        "tcp": np.einsum("nji,nj->ni", R0, isaac["tcp"] - p0),
+    }
     summary = {
         "schema": "xsim-k1/v1",
         "n": args.n,
@@ -143,7 +154,10 @@ def main_isaac(argv: list[str] | None = None) -> None:
         "reference": "numpy_fk(mjcf)",
         "tcp": {"body": TCP_BODY, "offset_m": TCP_OFFSET.tolist()},
         "q_sha256": hashlib.sha256(qs.tobytes()).hexdigest(),
-        "columns": {"isaac": compare(ref, isaac, model.body_names)},
+        "columns": {"isaac": compare(ref, isaac, model.body_names),
+                    "isaac_in_base_frame": compare(ref, base_frame, model.body_names)},
+        "base_offset": {"pos_m_mean": float(np.mean(np.linalg.norm(p0, axis=1))),
+                        "rot_rad_mean": float(np.mean([rotation_angle(np.eye(3), R) for R in R0]))},
         "note": "PhysX link poses are float32; USD converted by the Isaac MJCF importer",
     }
     out = RESULTS_DIR / "k1" / args.tag / "isaac"
@@ -159,6 +173,10 @@ def main_isaac(argv: list[str] | None = None) -> None:
     for name, s in col["bodies"].items():
         print(f"{name:14}{s['pos_m']['max']:14.3e}{s['rot_rad']['max']:15.3e}")
     print(f"TCP pos max {col['tcp_pos_m']['max']:.3e} m")
+    bf = summary["columns"]["isaac_in_base_frame"]
+    print(f"base offset {summary['base_offset']}; in the link0 frame: all links pos max "
+          f"{bf['all_bodies']['pos_m']['max']:.3e} m, rot max {bf['all_bodies']['rot_rad']['max']:.3e} rad, "
+          f"TCP max {bf['tcp_pos_m']['max']:.3e} m")
 
 
 def run(n: int, seed: int) -> tuple[dict, dict]:

@@ -20,7 +20,7 @@ from ..backends import make_backend
 from ..control.grasp import plan_grasp
 from ..episode import run_episode
 from ..kinematics import KinematicTree, load_mjcf
-from ..manifest import build_manifest, write_json
+from ..manifest import build_manifest, git_state, write_json
 from ..paths import RESULTS_DIR
 from ..robot import PANDA_MJCF
 from ..stats import describe, wilson
@@ -94,6 +94,7 @@ def main(argv: list[str] | None = None) -> None:
     if args.no_fixups and args.backend != "isaac":
         ap.error("--no-fixups applies to the isaac backend only")
 
+    git_at_start = git_state()
     spec = TaskSpec()
     only = {int(i) for i in args.only.split(",")} if args.only else None
     exp = args.exp or ("traj" if only is not None else "r1" if args.repeat > 1 else "x1")
@@ -135,6 +136,7 @@ def main(argv: list[str] | None = None) -> None:
                                     "backend_kwargs": kwargs, "task": spec.to_dict()},
                               {"panda_mjcf": PANDA_MJCF}, be.versions())
     manifest["simulator_settings"] = be.settings()
+    manifest["git_at_start"] = git_at_start
     manifest["timing"] = timings
     write_json(out / "manifest.json", manifest)
     if hasattr(be, "close"):
