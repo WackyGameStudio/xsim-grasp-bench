@@ -1,7 +1,7 @@
 {
  "schema": "xsim-manifest/v1",
  "experiment": "r1",
- "created_utc": "2026-11-26T10:04:26+00:00",
+ "created_utc": "2026-11-26T14:18:30+00:00",
  "params": {
   "backend": "mujoco",
   "n": 20,
@@ -43,7 +43,7 @@
   }
  },
  "git": {
-  "commit": "a8b8c9f3e3a60d8904f517591b7e55ff484237b2",
+  "commit": "60a0e30bb1d9d6ac919a61ccdcab71a2ddb1632b",
   "code_dirty": false,
   "code_paths": [
    "src",
@@ -65,6 +65,17 @@
   "mujoco": "3.12.0"
  },
  "platform": "Windows-11-10.0.26300-SP0",
+ "host": {
+  "cpu": "AMD Ryzen AI 7 350 w/ Radeon 860M",
+  "numpy_simd": {
+   "baseline": [
+    "X86_V2"
+   ],
+   "found": [
+    "X86_V3"
+   ]
+  }
+ },
  "simulator_settings": {
   "timestep": 0.002,
   "integrator": 3,
@@ -81,30 +92,41 @@
   "gripper": "Menagerie tendon actuator (kp 100 N/m on mean opening, kd 10)",
   "arm": "Menagerie position actuators (kp 4500/3500/2000, kd = kp/10)"
  },
+ "git_at_start": {
+  "commit": "60a0e30bb1d9d6ac919a61ccdcab71a2ddb1632b",
+  "code_dirty": false,
+  "code_paths": [
+   "src",
+   "tools",
+   "assets/franka_emika_panda",
+   "pyproject.toml",
+   "uv.lock"
+  ]
+ },
  "timing": [
   {
-   "backend_build_s": 0.5838140000123531,
-   "total_s": 8.270297000010032,
-   "planning_s": 5.434993200295139,
-   "simulation_s": 2.835303799714893,
+   "backend_build_s": 0.3498746000113897,
+   "total_s": 4.604408700019121,
+   "planning_s": 2.9655343999620527,
+   "simulation_s": 1.6388743000570685,
    "physics_steps": 62000,
-   "physics_steps_per_s": 21867.145244271345
+   "physics_steps_per_s": 37830.845231901585
   },
   {
-   "backend_build_s": 0.061309499957133085,
-   "total_s": 8.437679200025741,
-   "planning_s": 5.545688999933191,
-   "simulation_s": 2.8919902000925504,
+   "backend_build_s": 0.0601854000124149,
+   "total_s": 4.2048857000190765,
+   "planning_s": 2.7738912000786513,
+   "simulation_s": 1.4309944999404252,
    "physics_steps": 62000,
-   "physics_steps_per_s": 21438.52354617794
+   "physics_steps_per_s": 43326.511738920846
   },
   {
-   "backend_build_s": 0.06101390003459528,
-   "total_s": 8.17940640001325,
-   "planning_s": 5.370309800142422,
-   "simulation_s": 2.809096599870827,
+   "backend_build_s": 0.04148760001407936,
+   "total_s": 3.837085400009528,
+   "planning_s": 2.483202599803917,
+   "simulation_s": 1.3538828002056107,
    "physics_steps": 62000,
-   "physics_steps_per_s": 22071.152698291327
+   "physics_steps_per_s": 45794.21497236261
   }
  ]
 }
