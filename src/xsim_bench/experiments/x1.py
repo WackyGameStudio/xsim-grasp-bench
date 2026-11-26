@@ -13,14 +13,15 @@ import hashlib
 import json
 import time
 from collections import Counter
+from pathlib import Path
 
 import numpy as np
 
 from ..backends import make_backend
-from ..control.grasp import plan_grasp
+from ..control.grasp import load_plans, plan_grasp, save_plans
 from ..episode import run_episode
 from ..kinematics import KinematicTree, load_mjcf
-from ..manifest import build_manifest, git_state, write_json
+from ..manifest import build_manifest, git_state, sha256, write_json
 from ..paths import RESULTS_DIR
 from ..robot import PANDA_MJCF
 from ..stats import describe, wilson
@@ -51,7 +52,10 @@ def run_digest(episodes: list[dict]) -> str:
 
 
 def run_backend(backend: str, n: int, seed: int, spec: TaskSpec, backend_kwargs: dict | None = None,
-                progress: bool = True, only: set[int] | None = None, record: bool = False):
+                progress: bool = True, only: set[int] | None = None, record: bool = False,
+                plans: dict | None = None, plan_sink: dict | None = None):
+    """plans: replay these precomputed plans (by episode index) instead of planning here.
+    plan_sink: if given, every plan used is stored in it by episode index."""
     tree = KinematicTree(load_mjcf(PANDA_MJCF))
     poses = sample_poses(spec, n, seed)
     t_build = time.perf_counter()
@@ -62,7 +66,14 @@ def run_backend(backend: str, n: int, seed: int, spec: TaskSpec, backend_kwargs:
     for i, pose in enumerate(poses):
         if only is not None and i not in only:
             continue
-        plan, info = plan_grasp(tree, spec, pose)
+        if plans is not None:
+            plan, info = plans.get(i), {"reason": "missing from plan file"}
+            if plan is not None and not np.array_equal(plan.pose, pose):
+                raise SystemExit(f"plan file pose {i} does not match --seed poses")
+        else:
+            plan, info = plan_grasp(tree, spec, pose)
+        if plan is not None and plan_sink is not None:
+            plan_sink[i] = plan
         if plan is None:
             episodes.append({"schema": "xsim-episode/v1", "backend": backend, "index": i,
                              "pose": [float(v) for v in pose], "success": False, "failure": "ik", "plan": info})
@@ -90,6 +101,8 @@ def main(argv: list[str] | None = None) -> None:
     ap.add_argument("--no-fixups", action="store_true", help="isaac only: use the importer output as is (ablation)")
     ap.add_argument("--only", default=None, help="comma-separated episode indices to run (poses still from --seed)")
     ap.add_argument("--record", action="store_true", help="save per-episode trajectories (traj_<index>.npz)")
+    ap.add_argument("--save-plans", default=None, help="write the plans used to this .npz (lossless)")
+    ap.add_argument("--plans", default=None, help="replay plans from this .npz instead of planning (R1 across machines)")
     args = ap.parse_args(argv)
     if args.no_fixups and args.backend != "isaac":
         ap.error("--no-fixups applies to the isaac backend only")
@@ -100,11 +113,15 @@ def main(argv: list[str] | None = None) -> None:
     exp = args.exp or ("traj" if only is not None else "r1" if args.repeat > 1 else "x1")
     out = RESULTS_DIR / exp / args.tag / args.backend
     kwargs = {"fixups": False} if args.no_fixups else {}
+    replay = load_plans(args.plans) if args.plans else None
     digests, timings = [], []
     be = episodes = None
     for r in range(args.repeat):
+        sink = {} if (args.save_plans and r == 0) else None
         be, episodes, timing = run_backend(args.backend, args.n, args.seed, spec, kwargs, only=only,
-                                           record=args.record)
+                                           record=args.record, plans=replay, plan_sink=sink)
+        if sink is not None:
+            save_plans(args.save_plans, sink)
         digests.append(run_digest(episodes))
         timings.append(timing)
         if hasattr(be, "close") and r < args.repeat - 1:
@@ -136,6 +153,9 @@ def main(argv: list[str] | None = None) -> None:
                                     "backend_kwargs": kwargs, "task": spec.to_dict()},
                               {"panda_mjcf": PANDA_MJCF}, be.versions())
     manifest["simulator_settings"] = be.settings()
+    for key in ("plans", "save_plans"):
+        if getattr(args, key):
+            manifest[key] = {"path": Path(getattr(args, key)).as_posix(), "sha256": sha256(getattr(args, key))}
     manifest["git_at_start"] = git_at_start
     manifest["timing"] = timings
     write_json(out / "manifest.json", manifest)

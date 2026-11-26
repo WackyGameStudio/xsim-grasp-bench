@@ -139,3 +139,35 @@ def plan_grasp(tree: KinematicTree, spec: TaskSpec, pose, params=IkParams()) -> 
     plan = GraspPlan(pose=np.array([x, y, cube_yaw]), grasp_yaw=yaw, q_targets=q_targets, tcp_targets=tcp,
                      phase=ph, phase_end=phase_end, control_dt=spec.control_dt)
     return plan, info
+
+
+def save_plans(path, plans: dict[int, GraspPlan]) -> None:
+    """Write plans losslessly (float64 arrays) so another machine can replay exactly the same commands."""
+    import json
+
+    arrays = {}
+    for i, p in plans.items():
+        arrays[f"{i}_pose"] = np.asarray(p.pose, dtype=float)
+        arrays[f"{i}_q_targets"] = p.q_targets
+        arrays[f"{i}_tcp_targets"] = p.tcp_targets
+        arrays[f"{i}_phase"] = p.phase
+        arrays[f"{i}_meta"] = np.array(json.dumps({"grasp_yaw": p.grasp_yaw, "phase_end": p.phase_end,
+                                                   "control_dt": p.control_dt}))
+    from pathlib import Path
+
+    Path(path).parent.mkdir(parents=True, exist_ok=True)
+    np.savez_compressed(path, **arrays)
+
+
+def load_plans(path) -> dict[int, GraspPlan]:
+    import json
+
+    with np.load(path, allow_pickle=False) as z:
+        idx = sorted({int(k.split("_", 1)[0]) for k in z.files})
+        plans = {}
+        for i in idx:
+            meta = json.loads(str(z[f"{i}_meta"]))
+            plans[i] = GraspPlan(pose=z[f"{i}_pose"], grasp_yaw=meta["grasp_yaw"], q_targets=z[f"{i}_q_targets"],
+                                 tcp_targets=z[f"{i}_tcp_targets"], phase=z[f"{i}_phase"],
+                                 phase_end=meta["phase_end"], control_dt=meta["control_dt"])
+    return plans

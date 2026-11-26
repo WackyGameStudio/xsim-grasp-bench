@@ -26,6 +26,9 @@ def run_episode(backend, tree: KinematicTree, spec: TaskSpec, plan: GraspPlan, i
                 record: bool = False) -> dict:
     q0 = plan.q_targets[0]
     backend.reset(plan.pose, q0)
+    s0 = backend.state()  # state as set by reset, before any physics step
+    init_h = hashlib.sha256(b"".join(np.ascontiguousarray(a, dtype=float).tobytes()
+                                      for a in (s0.q, s0.cube_pos, s0.cube_quat))).hexdigest()
     n = plan.n_steps
     qs = np.empty((n, 9))
     cube = np.empty((n, 3))
@@ -111,6 +114,7 @@ def run_episode(backend, tree: KinematicTree, spec: TaskSpec, plan: GraspPlan, i
         "traj_sha256": h.hexdigest(),
         # Hash of the commanded targets alone: separates planner (NumPy/BLAS) differences from simulator ones.
         "plan_sha256": hashlib.sha256(np.ascontiguousarray(plan.q_targets).tobytes()).hexdigest(),
+        "init_sha256": init_h,
     })
     if record:
         result["_trajectory"] = {"q": qs, "cube_pos": cube, "cube_quat": cube_quat, "phase": plan.phase}

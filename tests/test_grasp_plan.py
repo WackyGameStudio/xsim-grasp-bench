@@ -1,6 +1,6 @@
 import numpy as np
 
-from xsim_bench.control.grasp import PHASES, min_jerk, plan_grasp
+from xsim_bench.control.grasp import PHASES, load_plans, min_jerk, plan_grasp, save_plans
 from xsim_bench.robot import TCP_BODY, TCP_OFFSET
 from xsim_bench.spatial import rotation_angle
 from xsim_bench.task import TaskSpec, grasp_rotation, sample_poses
@@ -46,3 +46,18 @@ def test_whole_task_region_plans(panda_tree):
     for pose in sample_poses(spec, 30, 123):
         plan, info = plan_grasp(panda_tree, spec, pose)
         assert plan is not None, info
+
+
+def test_plan_file_round_trip_is_exact(panda_tree, tmp_path):
+    spec = TaskSpec()
+    plans = {i: plan_grasp(panda_tree, spec, pose)[0] for i, pose in enumerate(sample_poses(spec, 3, 0))}
+    path = tmp_path / "plans.npz"
+    save_plans(path, plans)
+    back = load_plans(path)
+    assert sorted(back) == sorted(plans)
+    for i, p in plans.items():
+        q = back[i]
+        for name in ("pose", "q_targets", "tcp_targets", "phase"):
+            a, b = np.asarray(getattr(p, name)), getattr(q, name)
+            assert a.dtype == b.dtype and a.tobytes() == b.tobytes(), name
+        assert (q.grasp_yaw, q.phase_end, q.control_dt) == (p.grasp_yaw, p.phase_end, p.control_dt)
