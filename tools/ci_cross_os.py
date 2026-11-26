@@ -78,7 +78,11 @@ def main(argv: list[str]) -> int:
         return 1
     runs = {name: read_json(d / "summary.json") for name, d in dirs.items()}
     episodes = {name: load_episodes(d) for name, d in dirs.items()}
-    cpus = {name: ((read_json(d / "manifest.json") or {}).get("host") or {}).get("cpu") for name, d in dirs.items()}
+    cpus = {}
+    for name, d in dirs.items():
+        host = (read_json(d / "manifest.json") or {}).get("host") or {}
+        arch = ", ".join(b.get("architecture") or "?" for b in host.get("blas") or [])
+        cpus[name] = (host.get("cpu") or "-") + (f" (BLAS {arch})" if arch else "")
     ref_name = next(iter(runs))
     ref = runs[ref_name]
     mismatched = [name for name, s in runs.items() if any(s.get(k) != ref.get(k) for k in KEYS)]

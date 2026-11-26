@@ -65,8 +65,18 @@ def host_info() -> dict:
         simd = np.show_config(mode="dicts")["SIMD Extensions"]
     except Exception:  # noqa: BLE001 - informational only
         simd = None
-    return {"cpu": cpu, "numpy_simd": simd,
-            "npy_disable_cpu_features": os.environ.get("NPY_DISABLE_CPU_FEATURES")}
+    blas = None
+    try:  # which BLAS kernel set was picked for this CPU (OpenBLAS DYNAMIC_ARCH); dev dependency, optional
+        from threadpoolctl import threadpool_info
+
+        np.linalg.inv(np.eye(2))  # make sure NumPy's BLAS is loaded
+        blas = [{k: i.get(k) for k in ("internal_api", "version", "architecture")}
+                for i in threadpool_info() if i.get("user_api") == "blas"]
+    except Exception:  # noqa: BLE001 - informational only
+        pass
+    return {"cpu": cpu, "numpy_simd": simd, "blas": blas,
+            "npy_disable_cpu_features": os.environ.get("NPY_DISABLE_CPU_FEATURES"),
+            "openblas_coretype": os.environ.get("OPENBLAS_CORETYPE")}
 
 
 def build_manifest(experiment: str, params: dict, assets: dict[str, Path], versions: dict | None = None) -> dict:

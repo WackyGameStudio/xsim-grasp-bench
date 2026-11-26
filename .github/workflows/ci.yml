@@ -46,6 +46,19 @@ jobs:
             results/r1/ci-noavx512/mujoco/summary.json
             results/r1/ci-noavx512/mujoco/episodes.jsonl
             results/r1/ci-noavx512/mujoco/manifest.json
+      # Diagnostic: OpenBLAS (DYNAMIC_ARCH) picks its kernel set per CPU; force the AVX2 one (what non-AVX-512 CPUs get).
+      - name: R1 with OpenBLAS forced to Haswell kernels (+ NumPy AVX-512 off on Linux)
+        env:
+          OPENBLAS_CORETYPE: Haswell
+          NPY_DISABLE_CPU_FEATURES: ${{ runner.os == 'Linux' && 'X86_V4 AVX512_ICL AVX512_SPR' || '' }}
+        run: uv run python -m xsim_bench.experiments.x1 --backend mujoco --n 20 --seed 0 --repeat 2 --tag ci-haswell
+      - uses: actions/upload-artifact@v7
+        with:
+          name: r1-${{ matrix.os }}-haswell
+          path: |
+            results/r1/ci-haswell/mujoco/summary.json
+            results/r1/ci-haswell/mujoco/episodes.jsonl
+            results/r1/ci-haswell/mujoco/manifest.json
       # Replay the reference machine's plans bit for bit: whatever still differs comes from reset + MuJoCo, not planning.
       - name: R1 replaying the committed reference plans
         run: >-
