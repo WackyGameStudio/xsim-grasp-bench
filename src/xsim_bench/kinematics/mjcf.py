@@ -58,10 +58,41 @@ class Body:
 
 
 @dataclass(frozen=True)
+class FixedTendon:
+    name: str
+    joints: tuple[tuple[str, float], ...]  # (joint name, coefficient)
+
+
+@dataclass(frozen=True)
+class Actuator:
+    name: str
+    target_type: str  # "joint" | "tendon"
+    target: str
+    gainprm: tuple[float, float, float]
+    biasprm: tuple[float, float, float]
+    forcerange: tuple[float, float] | None
+    ctrlrange: tuple[float, float] | None
+
+    def position_gains(self) -> tuple[float, float] | None:
+        """(kp, kd) when this is an affine position servo: gain=[kp,0,0], bias=[0,-kp,-kd]; else None.
+
+        For tendon actuators kp is in the tendon's units (gainprm[0] may be rescaled by a ctrl remap, so kp is
+        taken from the bias term).
+        """
+        g, b = self.gainprm, self.biasprm
+        if b[0] == 0.0 and b[1] < 0.0 and b[2] <= 0.0 and g[1] == 0.0 and g[2] == 0.0:
+            return -b[1], -b[2]
+        return None
+
+
+@dataclass(frozen=True)
 class MjcfModel:
     path: Path
     name: str
     bodies: tuple[Body, ...]  # depth-first pre-order, same as MuJoCo body order (without world)
+    tendons: tuple[FixedTendon, ...] = ()
+    actuators: tuple[Actuator, ...] = ()
+    joint_equalities: tuple[tuple[str, str], ...] = ()
 
     @property
     def joints(self) -> tuple[Joint, ...]:
@@ -217,4 +248,33 @@ def load_mjcf(path: str | Path) -> MjcfModel:
     for child in world:
         if child.tag == "body":
             visit_body(child, -1, "main")
-    return MjcfModel(path=path, name=root.get("model", path.stem), bodies=tuple(bodies))
+
+    tendons = []
+    for t in root.findall("tendon/fixed"):
+        tendons.append(FixedTendon(name=t.get("name"),
+                                   joints=tuple((j.get("joint"), float(j.get("coef", "1"))) for j in t.findall("joint"))))
+    actuators = []
+    for a_el in root.findall("actuator/*"):
+        if a_el.tag != "general":
+            raise NotImplementedError(f"actuator <{a_el.tag}> is not supported (only <general>)")
+        a = _resolve(a_el, a_el.get("class", "main"), classes)
+        if "joint" in a:
+            ttype, target = "joint", a["joint"]
+        elif "tendon" in a:
+            ttype, target = "tendon", a["tendon"]
+        else:
+            raise NotImplementedError("actuator transmission must be a joint or a fixed tendon")
+
+        def prm(key: str, default: str) -> tuple[float, float, float]:
+            v = [float(x) for x in a.get(key, default).split()] + [0.0, 0.0, 0.0]
+            return (v[0], v[1], v[2])
+
+        def rng(key: str):
+            return tuple(float(x) for x in a[key].split()) if key in a else None
+
+        actuators.append(Actuator(name=a.get("name", f"actuator{len(actuators)}"), target_type=ttype, target=target,
+                                  gainprm=prm("gainprm", "1"), biasprm=prm("biasprm", "0"),
+                                  forcerange=rng("forcerange"), ctrlrange=rng("ctrlrange")))
+    equalities = tuple((e.get("joint1"), e.get("joint2")) for e in root.findall("equality/joint"))
+    return MjcfModel(path=path, name=root.get("model", path.stem), bodies=tuple(bodies), tendons=tuple(tendons),
+                     actuators=tuple(actuators), joint_equalities=equalities)

@@ -34,6 +34,9 @@ class MujocoBackend:
         body.add_geom(name="cube_geom", type=mujoco.mjtGeom.mjGEOM_BOX, size=[h, h, h], mass=spec.cube_mass,
                       friction=[spec.friction, 0.005, 0.0001], rgba=[0.85, 0.3, 0.2, 1.0])
         self.m = s.compile()
+        # MuJoCo combines the friction of two touching geoms by taking the max, PhysX averages them by default.
+        # Giving every geom (fingers, hand, floor, cube) the same sliding friction makes both rules give spec.friction.
+        self.m.geom_friction[:, 0] = spec.friction
         self.d = mujoco.MjData(self.m)
         m = self.m
         self._q_adr = np.array([m.jnt_qposadr[m.joint(n).id] for n in ARM_JOINTS + FINGER_JOINTS])
@@ -79,7 +82,8 @@ class MujocoBackend:
             "solver": int(o.solver),
             "iterations": int(o.iterations),
             "substeps": self.substeps,
-            "cube_friction": [self.spec.friction, 0.005, 0.0001],
+            "friction": {"sliding_all_geoms": self.spec.friction, "torsional": 0.005, "rolling": 0.0001,
+                         "combine": "max (MuJoCo); every geom set to the same value"},
             "gripper": "Menagerie tendon actuator (kp 100 N/m on mean opening, kd 10)",
             "arm": "Menagerie position actuators (kp 4500/3500/2000, kd = kp/10)",
         }

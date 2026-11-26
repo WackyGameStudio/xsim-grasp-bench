@@ -18,6 +18,14 @@ def setup(panda_tree):
     return spec, make_backend("mujoco", spec)
 
 
+def test_every_geom_gets_the_task_friction():
+    from dataclasses import replace as dc_replace
+
+    be = make_backend("mujoco", dc_replace(TaskSpec(), friction=0.5))
+    # MuJoCo combines contact friction with max(): one geom left at the default 1.0 would override 0.5.
+    assert np.all(be.m.geom_friction[:, 0] == 0.5)
+
+
 def test_gripper_ctrl_mapping():
     assert finger_to_ctrl(0.04) == pytest.approx(255.0)
     assert finger_to_ctrl(0.0) == 0.0

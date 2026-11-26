@@ -50,7 +50,7 @@ def run_digest(episodes: list[dict]) -> str:
 
 
 def run_backend(backend: str, n: int, seed: int, spec: TaskSpec, backend_kwargs: dict | None = None,
-                progress: bool = True):
+                progress: bool = True, only: set[int] | None = None, record: bool = False):
     tree = KinematicTree(load_mjcf(PANDA_MJCF))
     poses = sample_poses(spec, n, seed)
     t_build = time.perf_counter()
@@ -59,12 +59,14 @@ def run_backend(backend: str, n: int, seed: int, spec: TaskSpec, backend_kwargs:
     episodes = []
     t0 = time.perf_counter()
     for i, pose in enumerate(poses):
+        if only is not None and i not in only:
+            continue
         plan, info = plan_grasp(tree, spec, pose)
         if plan is None:
             episodes.append({"schema": "xsim-episode/v1", "backend": backend, "index": i,
                              "pose": [float(v) for v in pose], "success": False, "failure": "ik", "plan": info})
             continue
-        episodes.append(run_episode(be, tree, spec, plan, index=i))
+        episodes.append(run_episode(be, tree, spec, plan, index=i, record=record))
         if progress and (i + 1) % 25 == 0:
             done = sum(e["success"] for e in episodes)
             print(f"  [{backend}] {i + 1}/{n} success {done}  {time.perf_counter() - t0:.1f}s", flush=True)
@@ -84,20 +86,37 @@ def main(argv: list[str] | None = None) -> None:
     ap.add_argument("--repeat", type=int, default=1, help="R1: run the same episodes this many times")
     ap.add_argument("--tag", default=_dt.date.today().strftime("%Y%m%d"))
     ap.add_argument("--exp", default=None, help="results folder name (default x1, or r1 with --repeat > 1)")
+    ap.add_argument("--no-fixups", action="store_true", help="isaac only: use the importer output as is (ablation)")
+    ap.add_argument("--only", default=None, help="comma-separated episode indices to run (poses still from --seed)")
+    ap.add_argument("--record", action="store_true", help="save per-episode trajectories (traj_<index>.npz)")
     args = ap.parse_args(argv)
+    if args.no_fixups and args.backend != "isaac":
+        ap.error("--no-fixups applies to the isaac backend only")
 
     spec = TaskSpec()
-    exp = args.exp or ("r1" if args.repeat > 1 else "x1")
+    only = {int(i) for i in args.only.split(",")} if args.only else None
+    exp = args.exp or ("traj" if only is not None else "r1" if args.repeat > 1 else "x1")
     out = RESULTS_DIR / exp / args.tag / args.backend
+    kwargs = {"fixups": False} if args.no_fixups else {}
     digests, timings = [], []
     be = episodes = None
     for r in range(args.repeat):
-        be, episodes, timing = run_backend(args.backend, args.n, args.seed, spec)
+        be, episodes, timing = run_backend(args.backend, args.n, args.seed, spec, kwargs, only=only,
+                                           record=args.record)
         digests.append(run_digest(episodes))
         timings.append(timing)
         if hasattr(be, "close") and r < args.repeat - 1:
             be.close()
 
+    out.mkdir(parents=True, exist_ok=True)
+    for e in episodes:
+        traj = e.pop("_trajectory", None)
+        if traj is not None:
+            np.savez_compressed(out / f"traj_{e['index']:03d}.npz", **traj, pose=np.array(e["pose"]),
+                                control_dt=spec.control_dt, success=e["success"], failure=str(e["failure"]))
+    with open(out / "episodes.jsonl", "w", encoding="utf-8", newline="\n") as f:
+        for e in episodes:
+            f.write(json.dumps(e) + "\n")
     summary = {
         "schema": "xsim-x1/v1",
         "backend": args.backend,
@@ -112,14 +131,11 @@ def main(argv: list[str] | None = None) -> None:
         summary["r1"] = {"repeats": args.repeat, "identical": len(set(digests)) == 1, "digests": digests}
     write_json(out / "summary.json", summary)
     manifest = build_manifest(exp, {"backend": args.backend, "n": args.n, "seed": args.seed, "repeat": args.repeat,
-                                    "task": spec.to_dict()},
+                                    "backend_kwargs": kwargs, "task": spec.to_dict()},
                               {"panda_mjcf": PANDA_MJCF}, be.versions())
     manifest["simulator_settings"] = be.settings()
     manifest["timing"] = timings
     write_json(out / "manifest.json", manifest)
-    with open(out / "episodes.jsonl", "w", encoding="utf-8", newline="\n") as f:
-        for e in episodes:
-            f.write(json.dumps(e) + "\n")
     if hasattr(be, "close"):
         be.close()
 
@@ -131,6 +147,8 @@ def main(argv: list[str] | None = None) -> None:
           f"{np.mean([t['physics_steps_per_s'] for t in timings]):.0f} physics steps/s")
     if args.repeat > 1:
         print(f"R1 identical over {args.repeat} repeats: {summary['r1']['identical']}")
+        if not summary["r1"]["identical"]:
+            raise SystemExit(1)
 
 
 if __name__ == "__main__":

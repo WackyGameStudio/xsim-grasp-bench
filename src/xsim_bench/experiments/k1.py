@@ -77,13 +77,85 @@ def compare(ref: dict, other: dict, body_names: tuple[str, ...]) -> dict:
     pos_err = np.linalg.norm(ref["pos"] - other["pos"], axis=-1)  # (n, nb)
     rot_err = np.array([[rotation_angle(ref["rot"][k, b], other["rot"][k, b]) for b in range(len(body_names))]
                         for k in range(n)])
-    return {
+    out = {
         "bodies": {name: {"pos_m": _stats(pos_err[:, i]), "rot_rad": _stats(rot_err[:, i])}
                    for i, name in enumerate(body_names)},
         "all_bodies": {"pos_m": _stats(pos_err), "rot_rad": _stats(rot_err)},
         "tcp_pos_m": _stats(np.linalg.norm(ref["tcp"] - other["tcp"], axis=-1)),
-        "tcp_jacobian_abs": _stats(np.abs(ref["jac"] - other["jac"]).reshape(n, -1).max(axis=1)),
     }
+    if "jac" in other:
+        out["tcp_jacobian_abs"] = _stats(np.abs(ref["jac"] - other["jac"]).reshape(n, -1).max(axis=1))
+    return out
+
+
+def isaac_fk_batch(qs: np.ndarray, body_names: tuple[str, ...]) -> dict:
+    """Link poses from PhysX after teleporting the joints (no stepping). Needs the Isaac Sim Python."""
+    from isaacsim.core.experimental.prims import RigidPrim
+    from isaacsim.core.simulation_manager import SimulationManager
+
+    from ..backends.isaac_backend import IsaacBackend
+    from ..spatial import quat_to_mat_batch
+    from ..task import TaskSpec
+
+    be = IsaacBackend(TaskSpec())
+    link_paths = list(be.art.link_paths[0])
+    link_names = [p.rsplit("/", 1)[-1] for p in link_paths]
+    idx = [link_names.index(b) for b in body_names]
+    links = RigidPrim([link_paths[i] for i in idx])
+    view = SimulationManager.get_physics_simulation_view()
+    tcp_i = body_names.index(TCP_BODY)
+    n = len(qs)
+    pos = np.empty((n, len(idx), 3))
+    rot = np.empty((n, len(idx), 3, 3))
+    for k, q in enumerate(qs):
+        be.art.set_dof_positions(be._full(q))
+        view.update_articulations_kinematic()
+        p, o = links.get_world_poses()
+        pos[k] = p.numpy().reshape(-1, 3)
+        rot[k] = quat_to_mat_batch(o.numpy().reshape(-1, 4))
+    tcp = pos[:, tcp_i] + np.einsum("nij,j->ni", rot[:, tcp_i], TCP_OFFSET)
+    versions = be.versions()
+    be.close()
+    return {"pos": pos, "rot": rot, "tcp": tcp, "versions": versions}
+
+
+def main_isaac(argv: list[str] | None = None) -> None:
+    """K1 Isaac column (run through tools/isaac_entry.py k1)."""
+    ap = argparse.ArgumentParser(description="K1 Isaac Sim column")
+    ap.add_argument("--n", type=int, default=1000)
+    ap.add_argument("--seed", type=int, default=0)
+    ap.add_argument("--tag", default=_dt.date.today().strftime("%Y%m%d"))
+    args = ap.parse_args(argv)
+    model = load_mjcf(PANDA_MJCF)
+    tree = KinematicTree(model)
+    qs = tree.sample_q(args.n, np.random.default_rng(args.seed))
+    ref = numpy_fk_batch(tree, qs)
+    t0 = time.perf_counter()
+    isaac = isaac_fk_batch(qs, model.body_names)
+    t_is = time.perf_counter() - t0
+    summary = {
+        "schema": "xsim-k1/v1",
+        "n": args.n,
+        "seed": args.seed,
+        "reference": "numpy_fk(mjcf)",
+        "tcp": {"body": TCP_BODY, "offset_m": TCP_OFFSET.tolist()},
+        "q_sha256": hashlib.sha256(qs.tobytes()).hexdigest(),
+        "columns": {"isaac": compare(ref, isaac, model.body_names)},
+        "note": "PhysX link poses are float32; USD converted by the Isaac MJCF importer",
+    }
+    out = RESULTS_DIR / "k1" / args.tag / "isaac"
+    write_json(out / "summary.json", summary)
+    write_json(out / "manifest.json", {
+        **build_manifest("k1", {"n": args.n, "seed": args.seed, "column": "isaac"}, {"panda_mjcf": PANDA_MJCF},
+                         isaac["versions"]),
+        "timing": {"isaac_teleport_and_read_us_per_sample": 1e6 * t_is / args.n},
+    })
+    col = summary["columns"]["isaac"]
+    print(f"K1 isaac n={args.n} seed={args.seed} -> {out}")
+    print(f"{'body':14}{'pos max (m)':>14}{'rot max (rad)':>15}")
+    for name, s in col["bodies"].items():
+        print(f"{name:14}{s['pos_m']['max']:14.3e}{s['rot_rad']['max']:15.3e}")
+    print(f"TCP pos max {col['tcp_pos_m']['max']:.3e} m")
 
 
 def run(n: int, seed: int) -> tuple[dict, dict]:

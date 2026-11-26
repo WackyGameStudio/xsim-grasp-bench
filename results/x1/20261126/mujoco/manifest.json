@@ -1,12 +1,13 @@
 {
  "schema": "xsim-manifest/v1",
  "experiment": "x1",
- "created_utc": "2026-11-26T09:09:50+00:00",
+ "created_utc": "2026-11-26T09:35:20+00:00",
  "params": {
   "backend": "mujoco",
   "n": 200,
   "seed": 0,
   "repeat": 1,
+  "backend_kwargs": {},
   "task": {
    "cube_size": 0.05,
    "cube_mass": 0.1,
@@ -42,7 +43,7 @@
   }
  },
  "git": {
-  "commit": "545e0cbee99b5405a4ef25f9d34aff2fa9867540",
+  "commit": "d1d0bcb09b04b6c1cba115061562ad22849f6ca9",
   "dirty": true
  },
  "assets": {
@@ -64,22 +65,23 @@
   "solver": 2,
   "iterations": 100,
   "substeps": 10,
-  "cube_friction": [
-   1.0,
-   0.005,
-   0.0001
-  ],
+  "friction": {
+   "sliding_all_geoms": 1.0,
+   "torsional": 0.005,
+   "rolling": 0.0001,
+   "combine": "max (MuJoCo); every geom set to the same value"
+  },
   "gripper": "Menagerie tendon actuator (kp 100 N/m on mean opening, kd 10)",
   "arm": "Menagerie position actuators (kp 4500/3500/2000, kd = kp/10)"
  },
  "timing": [
   {
-   "backend_build_s": 0.3157910999725573,
-   "total_s": 52.521557400003076,
-   "planning_s": 34.94657950033434,
-   "simulation_s": 17.57497789966874,
+   "backend_build_s": 0.5443688000086695,
+   "total_s": 64.24552009999752,
+   "planning_s": 43.005597200477496,
+   "simulation_s": 21.239922899520025,
    "physics_steps": 620000,
-   "physics_steps_per_s": 35277.427006704005
+   "physics_steps_per_s": 29190.31311615593
   }
  ]
 }

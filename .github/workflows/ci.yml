@@ -1,0 +1,27 @@
+# MuJoCo + numpy layers only. The Isaac Sim column needs a GPU workstation and runs through tools/isaac_entry.py.
+name: ci
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          lfs: true
+      - uses: astral-sh/setup-uv@v6
+      - name: Install
+        run: uv sync --locked
+      - name: Unit tests
+        run: uv run pytest -q
+      - name: K1 (NumPy FK vs MuJoCo)
+        run: uv run python -m xsim_bench.experiments.k1 --n 200 --seed 0 --tag ci
+      - name: R1 (MuJoCo determinism, 20 episodes x 2)
+        run: uv run python -m xsim_bench.experiments.x1 --backend mujoco --n 20 --seed 0 --repeat 2 --tag ci
