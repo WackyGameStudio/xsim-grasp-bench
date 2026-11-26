@@ -12,6 +12,7 @@ dist/
 results/**/logs/
 results/*/ci/
 results/*/ci-*/
+results/*/local*/
 results/smoke/
 
 # Generated USD from the MJCF importer (regenerate with the converter script; manifest records hashes)

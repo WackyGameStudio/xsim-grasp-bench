@@ -5,8 +5,9 @@ Usage: python tools/ci_cross_os.py <artifact_dir> <reference_summary.json>
 Each run directory holds summary.json and, if available, episodes.jsonl and manifest.json. Prints a
 Markdown report: run digests and CPUs, and per episode whether the commanded plan, the trajectory and
 the outcome match the reference and how far the metrics moved. Fails only if the runs were not the
-same experiment (n, seed, task or poses differ). Digest differences across machines are reported, not
-failed: neither MuJoCo nor NumPy/OpenBLAS promises bitwise equality across CPUs and builds.
+same experiment (n, seed, task or poses differ) or if a run disagrees beyond tolerance: any episode outcome
+differs, or any metric moves by more than TOL. Bitwise differences across machines are reported, not failed:
+neither MuJoCo nor NumPy/OpenBLAS promises bitwise equality across CPUs, operating systems and builds.
 """
 
 from __future__ import annotations
@@ -17,6 +18,7 @@ from pathlib import Path
 
 KEYS = ("n", "seed", "task_digest", "poses_sha256")
 NOT_METRICS = {"index", "pose", "grasp_yaw", "wall_s", "control_steps"}
+TOL = 1e-6  # largest metric difference accepted between machines (mm, deg, m/s); observed so far: < 1e-11
 
 
 def read_json(path: Path) -> dict | None:
@@ -80,6 +82,7 @@ def main(argv: list[str]) -> int:
     ref_name = next(iter(runs))
     ref = runs[ref_name]
     mismatched = [name for name, s in runs.items() if any(s.get(k) != ref.get(k) for k in KEYS)]
+    beyond_tol = []
 
     print("### R1 run digest across machines\n")
     print("| run | CPU | success | run digest | same as reference | episodes: same plan | same initial state "
@@ -90,6 +93,8 @@ def main(argv: list[str]) -> int:
         cols = ["-"] * 5
         if name != ref_name and episodes[name] is not None and episodes[ref_name] is not None:
             d = episode_diff(episodes[ref_name], episodes[name])
+            if d["same_outcome"] != d["n"] or d["max_abs_diff"] > TOL:
+                beyond_tol.append(name)
             frac = [("-" if d[k] is None else f"{d[k]}/{d['n']}") for k in ("same_plan", "same_init", "same_traj")]
             cols = frac + [f"{d['same_outcome']}/{d['n']}", f"{d['max_abs_diff']:.2e} ({d['max_abs_diff_metric']})"]
         print(f"| {name} | {cpus[name] or '-'} | {s['success']['k']}/{s['success']['n']} "
@@ -100,6 +105,10 @@ def main(argv: list[str]) -> int:
     if mismatched:
         print(f"\nNot the same experiment ({', '.join(KEYS)} differ): {', '.join(mismatched)}")
         return 1
+    if beyond_tol:
+        print(f"\nOutcome or metric differs beyond tolerance {TOL:g}: {', '.join(beyond_tol)}")
+        return 1
+    print(f"\nAll runs agree on every outcome and within {TOL:g} on every metric.")
     return 0
 
 

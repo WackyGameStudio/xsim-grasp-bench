@@ -1,5 +1,7 @@
 # Cross-Sim Grasp Bench
 
+[![ci](https://github.com/WackyGameStudio/xsim-grasp-bench/actions/workflows/ci.yml/badge.svg)](https://github.com/WackyGameStudio/xsim-grasp-bench/actions/workflows/ci.yml)
+
 > Same robot asset, same controller, same timestep — MuJoCo vs Isaac Sim (PhysX), measured headless over hundreds of paired trials
 
 공개 로봇팔(MuJoCo Menagerie Franka Panda)의 파지 작업을 MuJoCo와 Isaac Sim에서 반복하는 검증 벤치입니다. 두 시뮬레이터에 **같은 자산, 같은 열린 루프 명령, 같은 시간 간격**을 넣고, 어디서 다른 판정을 내리는지 수치로 보여 줍니다. 그 과정에서 MJCF → USD 변환기의 단위 오류를 찾아 보정했고, 보정 전후 차이를 측정했습니다.
@@ -14,7 +16,7 @@
 | 차이는 어디서 오나 | 팔 추종 오차는 거의 같다(lift 시점 p50 9.3 vs 9.5 mm). 차이는 **접촉**에서 난다. 들어 올리는 동안 큐브가 손 안에서 MuJoCo는 6.5 mm 밀리고 14° 돌며, Isaac은 0.07 mm, 0.1°다. MuJoCo 실패 6건은 모두 로봇에 가까운 띠(x < 0.40 m)에 몰려 있다 | [X1](docs/experiments.md#x1--같은-자세-같은-명령-두-시뮬레이터) |
 | 어떤 조건에서 갈라지나 (X2) | 파지 여유가 분명한 조건(가벼운 큐브는 둘 다 성공, 무거운 큐브는 둘 다 실패)에서는 일치한다. **경계 구간에서만 갈라진다.** 마찰 1.0, 0.2 kg에서 MuJoCo 0.20 vs Isaac 1.00 | [X2](docs/experiments.md#x2--어디서-갈라지나-마찰--질량) |
 | 보정하지 않았다면 (ablation) | importer 출력을 그대로 쓰면 그리퍼가 움직이지 않아 **0/200**이다. 팔은 57배 딱딱해서 추종 오차가 MuJoCo의 1/3로 "더 정확해" 보인다. 검사 없이 비교했다면 두 가지 모두 잘못된 결론이 된다 | [X1 ablation](docs/experiments.md#x1-ablation--보정-없이-돌렸다면) |
-| 재현되는가 (R1) | 같은 seed로 반복하면 MuJoCo는 궤적 해시가 일치한다. Isaac도 일치한다. 처음에는 같은 자세라도 앞 에피소드에 따라 궤적이 달라졌는데, 에피소드마다 PhysX 장면을 새로 만들도록 고쳤다 | [R1](docs/experiments.md#r1--결정론) |
+| 재현되는가 (R1) | 같은 seed로 반복하면 MuJoCo는 궤적 해시가 일치한다. Isaac도 일치한다. 처음에는 같은 자세라도 앞 에피소드에 따라 궤적이 달라졌는데, 에피소드마다 PhysX 장면을 새로 만들도록 고쳤다. 기기를 바꾸면 결과가 갈린다. Windows는 CPU 3종에서 비트 단위로 같다. Linux는 같은 명령 계획을 그대로 재생해도 비트가 다르다(MuJoCo 빌드 차이). 그래도 판정은 항상 같고 지표 차이는 1e-11 이하다. CI가 push마다 이 비교를 한다 | [R1](docs/experiments.md#r1--결정론) |
 
 ![paired episode 111](docs/media/x1_pair_111.gif)
 
@@ -48,6 +50,9 @@ uv sync
 uv run pytest
 uv run python -m xsim_bench.experiments.k1 --n 1000 --seed 0
 uv run python -m xsim_bench.experiments.x1 --backend mujoco --n 200 --seed 0
+# R1: 같은 기기 반복 / 기준 기기의 명령 계획을 그대로 재생
+uv run python -m xsim_bench.experiments.x1 --backend mujoco --n 20 --seed 0 --repeat 2 --tag local
+uv run python -m xsim_bench.experiments.x1 --backend mujoco --n 20 --seed 0 --repeat 2 --tag local-replay --plans results/r1/20261126/mujoco/plans.npz
 ```
 
 ```powershell
@@ -74,7 +79,7 @@ src/xsim_bench/
   backends/     MuJoCo, Isaac Sim (같은 인터페이스)
   isaac/        MJCF→USD 변환, 보정(fixups), PhysX 장면
   experiments/  K1, K2, A1, X1(+R1), X2, compare
-tools/          isaac_entry.py (Isaac Python 진입점), render_traj.py (GIF), spike_gc0/
+tools/          isaac_entry.py (Isaac Python 진입점), render_traj.py (GIF), ci_cross_os.py (기기 간 비교), spike_gc0/
 results/        실험별 manifest.json, summary.json, episodes.jsonl, 그림
 docs/           design.md, experiments.md, mjcf_import_spike.md
 ```
@@ -95,7 +100,7 @@ docs/           design.md, experiments.md, mjcf_import_spike.md
 - 수치는 Menagerie 모델 기준이다. 이 모델의 그리퍼는 손가락당 약 1.25 N으로 실물보다 훨씬 약하다.
 - 작업은 위에서 잡기 하나, 물체는 5 cm 정육면체 하나다.
 - Isaac Sim은 8 GB GPU 노트북에서 CPU PhysX로 돌렸다(공식 최소 사양 16 GB 미달). 속도 수치(MuJoCo 약 21,000 vs Isaac 약 210 physics steps/s, Python 루프 포함)는 같은 PC에서 다른 작업과 함께 측정한 참고값이다.
-- CI(`.github/workflows/ci.yml`)는 MuJoCo 계층만 대상으로 하며, 공개 미러가 생기기 전이라 아직 실행되지 않았다.
+- CI(`.github/workflows/ci.yml`, Ubuntu와 Windows)는 MuJoCo 계층만 다룬다. push마다 단위 테스트, K1, R1, 기기 간 비교를 돌린다. Isaac Sim 쪽은 GPU 워크스테이션에서 `tools/isaac_entry.py`로만 돌릴 수 있다.
 
 ## 라이선스
 
