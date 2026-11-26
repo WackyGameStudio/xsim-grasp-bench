@@ -1,0 +1,20 @@
+# Python
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+build/
+dist/
+*.egg-info/
+
+# Experiment logs (results/<exp>/<tag>/ keeps manifest, summary and plots)
+results/**/logs/
+
+# Generated USD from the MJCF importer (regenerate with the converter script; manifest records hashes)
+assets/usd/
+
+# IDE
+.vs/
+.vscode/
+.idea/

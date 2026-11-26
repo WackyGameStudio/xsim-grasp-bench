@@ -1,0 +1,29 @@
+{
+ "schema": "xsim-manifest/v1",
+ "experiment": "k1",
+ "created_utc": "2026-11-26T08:52:55+00:00",
+ "params": {
+  "n": 1000,
+  "seed": 0
+ },
+ "git": {
+  "commit": "uncommitted",
+  "dirty": true
+ },
+ "assets": {
+  "panda_mjcf": {
+   "path": "assets/franka_emika_panda/panda.xml",
+   "sha256": "c047a49f3c770ff2393e2a74f7e0fbd9d99080a305407254f8ff53ac053cde3b"
+  }
+ },
+ "versions": {
+  "python": "3.12.13",
+  "numpy": "2.5.5",
+  "mujoco": "3.12.0"
+ },
+ "platform": "Windows-11-10.0.26300-SP0",
+ "timing": {
+  "numpy_fk_plus_jac_us_per_sample": 226.30300000309944,
+  "mujoco_kinematics_plus_jac_us_per_sample": 321.0600999882445
+ }
+}
