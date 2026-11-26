@@ -5,6 +5,7 @@ from __future__ import annotations
 import datetime as _dt
 import hashlib
 import json
+import os
 import platform
 import subprocess
 import sys
@@ -64,7 +65,8 @@ def host_info() -> dict:
         simd = np.show_config(mode="dicts")["SIMD Extensions"]
     except Exception:  # noqa: BLE001 - informational only
         simd = None
-    return {"cpu": cpu, "numpy_simd": simd}
+    return {"cpu": cpu, "numpy_simd": simd,
+            "npy_disable_cpu_features": os.environ.get("NPY_DISABLE_CPU_FEATURES")}
 
 
 def build_manifest(experiment: str, params: dict, assets: dict[str, Path], versions: dict | None = None) -> dict:

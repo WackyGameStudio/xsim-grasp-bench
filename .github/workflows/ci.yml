@@ -32,6 +32,20 @@ jobs:
             results/r1/ci/mujoco/summary.json
             results/r1/ci/mujoco/episodes.jsonl
             results/r1/ci/mujoco/manifest.json
+      # Diagnostic: Linux NumPy wheels dispatch to AVX-512 kernels where the CPU has them; Windows wheels stop at X86_V3.
+      - name: R1 with NumPy AVX-512 dispatch disabled (Linux)
+        if: runner.os == 'Linux'
+        env:
+          NPY_DISABLE_CPU_FEATURES: "X86_V4 AVX512_ICL AVX512_SPR"
+        run: uv run python -m xsim_bench.experiments.x1 --backend mujoco --n 20 --seed 0 --repeat 2 --tag ci-noavx512
+      - uses: actions/upload-artifact@v7
+        if: runner.os == 'Linux'
+        with:
+          name: r1-${{ matrix.os }}-noavx512
+          path: |
+            results/r1/ci-noavx512/mujoco/summary.json
+            results/r1/ci-noavx512/mujoco/episodes.jsonl
+            results/r1/ci-noavx512/mujoco/manifest.json
 
   # Same-OS repeats must match (R1 above fails otherwise). Across OSes MuJoCo makes no bitwise promise,
   # so this job only reports whether the run digests agree with each other and with the committed reference.
