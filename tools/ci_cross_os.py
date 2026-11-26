@@ -44,7 +44,11 @@ def numeric(e: dict, prefix: str = "") -> dict[str, float]:
 
 def episode_diff(ref: list[dict], other: list[dict]) -> dict:
     pairs = list(zip(ref, other))
-    has_plan = all("plan_sha256" in a and "plan_sha256" in b for a, b in pairs)
+    def same(key):
+        if not all(key in a and key in b for a, b in pairs):
+            return None
+        return sum(a[key] == b[key] for a, b in pairs)
+
     worst, worst_key = 0.0, "-"
     for a, b in pairs:
         ma, mb = numeric(a), numeric(b)
@@ -54,8 +58,9 @@ def episode_diff(ref: list[dict], other: list[dict]) -> dict:
                 worst, worst_key = d, k
     return {
         "n": len(pairs),
-        "same_plan": sum(a["plan_sha256"] == b["plan_sha256"] for a, b in pairs) if has_plan else None,
-        "same_traj": sum(a.get("traj_sha256") == b.get("traj_sha256") for a, b in pairs),
+        "same_plan": same("plan_sha256"),
+        "same_init": same("init_sha256"),
+        "same_traj": same("traj_sha256"),
         "same_outcome": sum(a["success"] == b["success"] and a["failure"] == b["failure"] for a, b in pairs),
         "max_abs_diff": worst,
         "max_abs_diff_metric": worst_key,
@@ -77,17 +82,16 @@ def main(argv: list[str]) -> int:
     mismatched = [name for name, s in runs.items() if any(s.get(k) != ref.get(k) for k in KEYS)]
 
     print("### R1 run digest across machines\n")
-    print("| run | CPU | success | run digest | same as reference | episodes: same plan | same trajectory "
-          "| same outcome | max abs metric diff |")
-    print("| :--- | :--- | ---: | :--- | :--- | ---: | ---: | ---: | :--- |")
+    print("| run | CPU | success | run digest | same as reference | episodes: same plan | same initial state "
+          "| same trajectory | same outcome | max abs metric diff |")
+    print("| :--- | :--- | ---: | :--- | :--- | ---: | ---: | ---: | ---: | :--- |")
     for name, s in runs.items():
         same = "yes" if s["run_digest"] == ref["run_digest"] else "**no**"
-        cols = ["-", "-", "-", "-"]
+        cols = ["-"] * 5
         if name != ref_name and episodes[name] is not None and episodes[ref_name] is not None:
             d = episode_diff(episodes[ref_name], episodes[name])
-            n = d["n"]
-            cols = ["-" if d["same_plan"] is None else f"{d['same_plan']}/{n}", f"{d['same_traj']}/{n}",
-                    f"{d['same_outcome']}/{n}", f"{d['max_abs_diff']:.2e} ({d['max_abs_diff_metric']})"]
+            frac = [("-" if d[k] is None else f"{d[k]}/{d['n']}") for k in ("same_plan", "same_init", "same_traj")]
+            cols = frac + [f"{d['same_outcome']}/{d['n']}", f"{d['max_abs_diff']:.2e} ({d['max_abs_diff_metric']})"]
         print(f"| {name} | {cpus[name] or '-'} | {s['success']['k']}/{s['success']['n']} "
               f"| `{s['run_digest'][:16]}` | {same} | " + " | ".join(cols) + " |")
     digests = {s["run_digest"] for s in runs.values()}

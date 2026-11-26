@@ -11,6 +11,7 @@ dist/
 # Experiment logs (results/<exp>/<tag>/ keeps manifest, summary and plots)
 results/**/logs/
 results/*/ci/
+results/*/ci-*/
 results/smoke/
 
 # Generated USD from the MJCF importer (regenerate with the converter script; manifest records hashes)

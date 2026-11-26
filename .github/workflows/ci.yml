@@ -46,9 +46,21 @@ jobs:
             results/r1/ci-noavx512/mujoco/summary.json
             results/r1/ci-noavx512/mujoco/episodes.jsonl
             results/r1/ci-noavx512/mujoco/manifest.json
+      # Replay the reference machine's plans bit for bit: whatever still differs comes from reset + MuJoCo, not planning.
+      - name: R1 replaying the committed reference plans
+        run: >-
+          uv run python -m xsim_bench.experiments.x1 --backend mujoco --n 20 --seed 0 --repeat 2 --tag ci-replay
+          --plans results/r1/20261126/mujoco/plans.npz
+      - uses: actions/upload-artifact@v7
+        with:
+          name: r1-${{ matrix.os }}-replay
+          path: |
+            results/r1/ci-replay/mujoco/summary.json
+            results/r1/ci-replay/mujoco/episodes.jsonl
+            results/r1/ci-replay/mujoco/manifest.json
 
-  # Same-OS repeats must match (R1 above fails otherwise). Across OSes MuJoCo makes no bitwise promise,
-  # so this job only reports whether the run digests agree with each other and with the committed reference.
+  # Same-machine repeats must match (each R1 step fails otherwise). Across machines neither MuJoCo nor NumPy promises
+  # bitwise equality, so this job only reports how the runs compare with each other and with the committed reference.
   cross-os:
     needs: test
     runs-on: ubuntu-latest

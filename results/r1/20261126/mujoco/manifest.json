@@ -1,7 +1,7 @@
 {
  "schema": "xsim-manifest/v1",
  "experiment": "r1",
- "created_utc": "2026-11-26T14:18:30+00:00",
+ "created_utc": "2026-11-26T14:25:20+00:00",
  "params": {
   "backend": "mujoco",
   "n": 20,
@@ -43,7 +43,7 @@
   }
  },
  "git": {
-  "commit": "60a0e30bb1d9d6ac919a61ccdcab71a2ddb1632b",
+  "commit": "b69dcdf2eea2b4077ba754c9adc06f9f0de4e931",
   "code_dirty": false,
   "code_paths": [
    "src",
@@ -74,7 +74,8 @@
    "found": [
     "X86_V3"
    ]
-  }
+  },
+  "npy_disable_cpu_features": null
  },
  "simulator_settings": {
   "timestep": 0.002,
@@ -92,8 +93,12 @@
   "gripper": "Menagerie tendon actuator (kp 100 N/m on mean opening, kd 10)",
   "arm": "Menagerie position actuators (kp 4500/3500/2000, kd = kp/10)"
  },
+ "save_plans": {
+  "path": "results/r1/20261126/mujoco/plans.npz",
+  "sha256": "c1914a04a0de34e49b46a589e4f3074d6523240d1ae6ad5daa140e691a5e476d"
+ },
  "git_at_start": {
-  "commit": "60a0e30bb1d9d6ac919a61ccdcab71a2ddb1632b",
+  "commit": "b69dcdf2eea2b4077ba754c9adc06f9f0de4e931",
   "code_dirty": false,
   "code_paths": [
    "src",
@@ -105,28 +110,28 @@
  },
  "timing": [
   {
-   "backend_build_s": 0.3498746000113897,
-   "total_s": 4.604408700019121,
-   "planning_s": 2.9655343999620527,
-   "simulation_s": 1.6388743000570685,
+   "backend_build_s": 0.35363559995312244,
+   "total_s": 3.539448200026527,
+   "planning_s": 2.256104299973231,
+   "simulation_s": 1.2833439000532962,
    "physics_steps": 62000,
-   "physics_steps_per_s": 37830.845231901585
+   "physics_steps_per_s": 48311.29052580932
   },
   {
-   "backend_build_s": 0.0601854000124149,
-   "total_s": 4.2048857000190765,
-   "planning_s": 2.7738912000786513,
-   "simulation_s": 1.4309944999404252,
+   "backend_build_s": 0.049595799995586276,
+   "total_s": 3.7861646999954246,
+   "planning_s": 2.4586163001367822,
+   "simulation_s": 1.3275483998586424,
    "physics_steps": 62000,
-   "physics_steps_per_s": 43326.511738920846
+   "physics_steps_per_s": 46702.62870009242
   },
   {
-   "backend_build_s": 0.04148760001407936,
-   "total_s": 3.837085400009528,
-   "planning_s": 2.483202599803917,
-   "simulation_s": 1.3538828002056107,
+   "backend_build_s": 0.04230720002669841,
+   "total_s": 3.7731285000336356,
+   "planning_s": 2.437618099967949,
+   "simulation_s": 1.3355104000656866,
    "physics_steps": 62000,
-   "physics_steps_per_s": 45794.21497236261
+   "physics_steps_per_s": 46424.19856629387
   }
  ]
 }
