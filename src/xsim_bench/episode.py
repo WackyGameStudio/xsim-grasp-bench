@@ -10,6 +10,7 @@ import numpy as np
 from .control.grasp import PHASES, GraspPlan
 from .kinematics import KinematicTree
 from .robot import TCP_BODY, TCP_OFFSET
+from .spatial import quat_to_mat, rotation_angle
 from .task import TaskSpec
 
 SCHEMA = "xsim-episode/v1"
@@ -35,7 +36,8 @@ def run_episode(backend, tree: KinematicTree, spec: TaskSpec, plan: GraspPlan, i
         backend.step(plan.q_targets[k])
         s = backend.state()
         qs[k], cube[k], cube_quat[k] = s.q, s.cube_pos, s.cube_quat
-        if not (np.all(np.isfinite(s.q)) and np.all(np.isfinite(s.cube_pos))):
+        diverged = getattr(backend, "diverged", lambda: False)()
+        if diverged or not (np.all(np.isfinite(s.q)) and np.all(np.isfinite(s.cube_pos))):
             unstable = True
             qs[k + 1:], cube[k + 1:], cube_quat[k + 1:] = np.nan, np.nan, np.nan
             break
@@ -69,6 +71,9 @@ def run_episode(backend, tree: KinematicTree, spec: TaskSpec, plan: GraspPlan, i
     p_end, R_end = _tcp(tree, qs[e["hold"]])
     rel_close = R_close.T @ (cube[e["close"]] - p_close)
     rel_end = R_end.T @ (cube[e["hold"]] - p_end)
+    # Rotation of the cube relative to the hand between the end of closing and the end of holding.
+    rot_in_hand = rotation_angle(R_close.T @ quat_to_mat(cube_quat[e["close"]]),
+                                 R_end.T @ quat_to_mat(cube_quat[e["hold"]]))
     lift = float(cube[e["hold"], 2] - z0)
     max_lift = float(np.max(cube[e["close"]:, 2]) - z0)
     centred = float(np.linalg.norm(cube[e["hold"]] - p_end))
@@ -95,6 +100,9 @@ def run_episode(backend, tree: KinematicTree, spec: TaskSpec, plan: GraspPlan, i
         "ee_err_mm": ee_err,
         "push_mm": float(np.linalg.norm(cube[e["descend"], :2] - xy0) * 1e3),
         "slip_mm": float(np.linalg.norm(rel_end - rel_close) * 1e3),
+        "rot_in_hand_deg": float(np.degrees(rot_in_hand)),
+        # Secondary outcome: the cube is up at the end, however it sits in the hand.
+        "held": bool((not unstable) and lift >= spec.success_height),
         "lift_mm": lift * 1e3,
         "max_lift_mm": max_lift * 1e3,
         "centre_err_mm": centred * 1e3,

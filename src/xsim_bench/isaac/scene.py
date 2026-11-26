@@ -13,6 +13,7 @@ CUBE = "/World/cube"
 FLOOR = "/World/floor"
 MATERIAL = "/World/PhysicsMaterials/contact"
 GRAVITY = (0.0, 0.0, -9.81)
+ARTICULATION_ITERATIONS = (32, 1)  # PhysX articulation solver (position, velocity); PhysxArticulationAPI defaults
 
 
 def _material(stage, path: str, friction: float):
@@ -64,6 +65,14 @@ def build_stage(spec: TaskSpec, robot_usd: Path, model: MjcfModel, fixups: bool 
     stage_utils.add_reference_to_stage(usd_path=str(robot_usd), path=ROBOT, variants=[("Physics", "physx")])
     imported_materials = existing_physics_materials(stage, ROBOT)
     changes = apply_fixups(stage, ROBOT, model) if fixups else []
+    # The importer no longer authors PhysxArticulationAPI, so the solver iteration counts were implicit. Author the
+    # PhysX schema defaults explicitly so the run records what it used.
+    from pxr import PhysxSchema, Usd
+
+    root = next(p for p in Usd.PrimRange(stage.GetPrimAtPath(ROBOT)) if p.HasAPI(UsdPhysics.ArticulationRootAPI))
+    art_api = PhysxSchema.PhysxArticulationAPI.Apply(root)
+    art_api.CreateSolverPositionIterationCountAttr(ARTICULATION_ITERATIONS[0])
+    art_api.CreateSolverVelocityIterationCountAttr(ARTICULATION_ITERATIONS[1])
 
     mat = _material(stage, MATERIAL, spec.friction)
     _bind(stage.GetPrimAtPath(ROBOT), mat)
@@ -85,5 +94,8 @@ def build_stage(spec: TaskSpec, robot_usd: Path, model: MjcfModel, fixups: bool 
     UsdPhysics.MassAPI.Apply(cube.GetPrim()).CreateMassAttr(spec.cube_mass)
     _bind(cube.GetPrim(), mat)
     return {"fixups": changes, "imported_physics_materials": imported_materials,
+            "articulation_root": str(root.GetPath()),
+            "articulation_solver_iterations": {"position": ARTICULATION_ITERATIONS[0],
+                                               "velocity": ARTICULATION_ITERATIONS[1], "authored": True},
             "material": {"static": spec.friction, "dynamic": spec.friction, "restitution": 0.0,
                          "bound_to": [ROBOT, FLOOR, CUBE]}}

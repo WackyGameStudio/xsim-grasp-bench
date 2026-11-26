@@ -26,7 +26,7 @@ from ..robot import PANDA_MJCF
 from ..stats import describe, wilson
 from ..task import TaskSpec, sample_poses
 
-METRICS = ("push_mm", "slip_mm", "lift_mm", "centre_err_mm", "cube_z0_mm", "finger_gap_end_mm")
+METRICS = ("push_mm", "slip_mm", "rot_in_hand_deg", "lift_mm", "centre_err_mm", "cube_z0_mm", "finger_gap_end_mm")
 
 
 def summarize(episodes: list[dict]) -> dict:
@@ -36,6 +36,7 @@ def summarize(episodes: list[dict]) -> dict:
     ok = [e for e in episodes if "ee_err_mm" in e]
     return {
         "success": wilson(k, n),
+        "held": wilson(sum(bool(e.get("held")) for e in episodes), n),
         "failures": dict(sorted(fails.items())),
         "metrics": {m: describe(e.get(m) for e in ok) for m in METRICS},
         "ee_err_mm": {ph: describe(e["ee_err_mm"][ph] for e in ok) for ph in ("pregrasp", "descend", "lift")},

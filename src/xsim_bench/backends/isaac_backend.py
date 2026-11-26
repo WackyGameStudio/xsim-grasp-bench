@@ -16,7 +16,8 @@ from .base import SimState
 class IsaacBackend:
     name = "isaac"
 
-    def __init__(self, spec: TaskSpec, usd_path: Path | None = None, fixups: bool = True, device: str = "cpu"):
+    def __init__(self, spec: TaskSpec, usd_path: Path | None = None, fixups: bool = True, device: str = "cpu",
+                 fresh_scene_per_episode: bool = True):
         import omni.kit.app
         import omni.timeline
         from isaacsim.core.experimental.prims import Articulation, RigidPrim
@@ -30,6 +31,7 @@ class IsaacBackend:
             raise FileNotFoundError(f"{usd} missing: run `tools/isaac_entry.py convert` first")
         self.spec = spec
         self.fixups = fixups
+        self.fresh_scene_per_episode = fresh_scene_per_episode
         self.device = device
         self._sm = SimulationManager
         self._app = omni.kit.app.get_app()
@@ -53,6 +55,14 @@ class IsaacBackend:
 
     def reset(self, cube_pose, q0) -> None:
         x, y, yaw = (float(v) for v in cube_pose)
+        if self.fresh_scene_per_episode:
+            # Overwriting joint and body states keeps PhysX internals (contact cache, solver warm start) from the
+            # previous episode, which made the same pose give slightly different trajectories depending on what ran
+            # before it. Stop/play rebuilds the PhysX scene from the stage, so every episode starts the same way.
+            self._timeline.stop()
+            self._app.update()
+            self._timeline.play()
+            self._app.update()
         q = self._full(q0)
         self.art.set_dof_positions(q)
         self.art.set_dof_velocities(np.zeros_like(q))
@@ -87,13 +97,22 @@ class IsaacBackend:
                 pass
         return out
 
+    def diverged(self) -> bool:
+        return False  # non-finite states are caught by the episode runner
+
     def settings(self) -> dict:
-        try:
-            pos_it, vel_it = self.art.get_solver_iteration_counts()
-            iterations = {"position": int(pos_it.numpy().reshape(-1)[0]),
-                          "velocity": int(vel_it.numpy().reshape(-1)[0])}
-        except Exception as exc:  # noqa: BLE001 - attribute not authored on the imported asset
-            iterations = f"unavailable ({type(exc).__name__})"
+        def readback(fn):
+            try:
+                return fn()
+            except Exception as exc:  # noqa: BLE001 - informational only
+                return f"unavailable ({type(exc).__name__})"
+
+        def iters():
+            p, v = self.art.get_solver_iteration_counts()
+            return {"position": int(p.numpy().reshape(-1)[0]), "velocity": int(v.numpy().reshape(-1)[0])}
+
+        iterations = {"authored": self.scene_info["articulation_solver_iterations"], "readback": readback(iters)}
+        self_collisions = readback(lambda: bool(self.art.get_enabled_self_collisions().numpy().reshape(-1)[0]))
         scenes = self._sm.get_physics_scenes()
         solver = None
         try:
@@ -107,8 +126,10 @@ class IsaacBackend:
             "device": self.device,
             "solver": solver,
             "articulation_solver_iterations": iterations,
+            "articulation_self_collisions": self_collisions,
             "substeps": self.substeps,
             "fixups": self.fixups,
+            "fresh_scene_per_episode": self.fresh_scene_per_episode,
             "fixup_changes": self.scene_info["fixups"],
             "material": self.scene_info["material"],
             "imported_physics_materials": self.scene_info["imported_physics_materials"],

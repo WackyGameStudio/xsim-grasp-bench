@@ -65,6 +65,12 @@ class MujocoBackend:
         for _ in range(self.substeps):
             self._mj.mj_step(self.m, self.d)
 
+    def diverged(self) -> bool:
+        """MuJoCo resets mjData to qpos0 by itself when the simulation blows up (bad qacc / NaN); the state then looks
+        finite, so the episode runner has to ask. Counts accumulate since the last mj_resetData."""
+        w = self._mj.mjtWarning
+        return any(self.d.warning[k].number > 0 for k in (w.mjWARN_BADQACC, w.mjWARN_BADQVEL, w.mjWARN_BADQPOS))
+
     def state(self) -> SimState:
         d, a = self.d, self._cube_adr
         return SimState(q=d.qpos[self._q_adr].copy(), cube_pos=d.qpos[a:a + 3].copy(),

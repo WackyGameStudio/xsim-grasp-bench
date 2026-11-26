@@ -1,7 +1,7 @@
 {
  "schema": "xsim-manifest/v1",
  "experiment": "x1",
- "created_utc": "2026-11-26T09:35:20+00:00",
+ "created_utc": "2026-11-26T09:50:37+00:00",
  "params": {
   "backend": "mujoco",
   "n": 200,
@@ -43,7 +43,7 @@
   }
  },
  "git": {
-  "commit": "d1d0bcb09b04b6c1cba115061562ad22849f6ca9",
+  "commit": "3af7945c39526e47d2b9b325ee019ed864a17482",
   "dirty": true
  },
  "assets": {
@@ -76,12 +76,12 @@
  },
  "timing": [
   {
-   "backend_build_s": 0.5443688000086695,
-   "total_s": 64.24552009999752,
-   "planning_s": 43.005597200477496,
-   "simulation_s": 21.239922899520025,
+   "backend_build_s": 0.4719918000046164,
+   "total_s": 67.24537980003515,
+   "planning_s": 43.632788300397806,
+   "simulation_s": 23.612591499637347,
    "physics_steps": 620000,
-   "physics_steps_per_s": 29190.31311615593
+   "physics_steps_per_s": 26257.17723569318
   }
  ]
 }

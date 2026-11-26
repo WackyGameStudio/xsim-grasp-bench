@@ -51,6 +51,17 @@ def test_episode_succeeds_and_is_deterministic(setup, panda_tree):
     assert a["traj_sha256"] == b["traj_sha256"]
     assert a["lift_mm"] > 100 and a["push_mm"] < 1.0
     assert 45.0 < a["finger_gap_end_mm"] < 52.0  # fingers stopped by the 50 mm cube
+    assert a["held"] and 0.0 <= a["rot_in_hand_deg"] < 180.0
+    assert not be.diverged()
+
+
+def test_divergence_is_reported(setup, panda_tree):
+    spec, be = setup
+    plan, _ = plan_grasp(panda_tree, spec, (0.5, 0.0, 0.3))
+    be.reset(plan.pose, plan.q_targets[0])
+    be.d.qvel[:] = 1e12  # force a blow-up; MuJoCo resets the state by itself and only raises a warning
+    be.step(plan.q_targets[0])
+    assert be.diverged()
 
 
 def test_empty_grasp_is_not_a_success(setup, panda_tree):

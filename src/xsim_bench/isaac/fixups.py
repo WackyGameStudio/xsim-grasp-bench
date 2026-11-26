@@ -3,7 +3,9 @@
 Findings (docs/mjcf_import_spike.md, importer 3.13.0 / mujoco-usd-converter 0.6.1):
 1. Angular drive gains are written in N*m/rad into UsdPhysics fields that are per degree -> x180/pi too stiff.
 2. Joint armature is only written as ``newton:armature``; PhysX reads ``physxJoint:armature`` -> 0.
-3. Passive joint damping has no PhysX equivalent (recorded, not fixed).
+3. Passive joint damping is only written as ``newton:damping``; PhysX joints have no passive damping field.
+   Position targets are the only command (target velocity is always 0), so passive damping b is folded into
+   the drive damping: kd_drive = kd_servo + b.
 4. A position servo on a fixed tendon (the Panda gripper) is not converted -> fingers have no drive.
 
 ``expected_drives`` is numpy-only (usable in tests); ``apply_fixups`` needs pxr.
@@ -24,7 +26,9 @@ class DriveSpec:
     joint: str
     kind: str  # "angular" | "linear"
     stiffness: float  # SI: N*m/rad or N/m
-    damping: float  # SI: N*m*s/rad or N*s/m
+    damping: float  # SI: N*m*s/rad or N*s/m, servo kd + passive joint damping
+    servo_damping: float  # kd of the servo alone
+    passive_damping: float  # MJCF joint damping folded into ``damping``
     max_force: float | None  # N*m or N
     armature: float  # kg*m^2 or kg
     source: str
@@ -40,6 +44,7 @@ def expected_drives(model: MjcfModel) -> dict[str, DriveSpec]:
 
     A servo on a fixed tendon L = sum(c_i q_i) is split over its joints assuming they move together (the MJCF
     couples them with an equality constraint): joint i sees stiffness c_i * kp * sum(c), force limit c_i * F_max.
+    The joint's passive damping is added to the drive damping (finding 3).
     """
     joints = {j.name: j for j in model.joints}
     tendons = {t.name: t for t in model.tendons}
@@ -52,14 +57,16 @@ def expected_drives(model: MjcfModel) -> dict[str, DriveSpec]:
         fmax = max(abs(a.forcerange[0]), abs(a.forcerange[1])) if a.forcerange else None
         if a.target_type == "joint":
             j = joints[a.target]
-            out[j.name] = DriveSpec(j.name, "angular" if j.type == "hinge" else "linear", kp, kd, fmax, j.armature,
-                                    f"actuator {a.name}")
+            out[j.name] = DriveSpec(j.name, "angular" if j.type == "hinge" else "linear", kp, kd + j.damping, kd,
+                                    j.damping, fmax, j.armature, f"actuator {a.name}")
         else:
             t = tendons[a.target]
             csum = sum(c for _, c in t.joints)
             for jn, c in t.joints:
                 j = joints[jn]
-                out[jn] = DriveSpec(jn, "angular" if j.type == "hinge" else "linear", c * kp * csum, c * kd * csum,
+                kd_share = c * kd * csum
+                out[jn] = DriveSpec(jn, "angular" if j.type == "hinge" else "linear", c * kp * csum,
+                                    kd_share + j.damping, kd_share, j.damping,
                                     None if fmax is None else abs(c) * fmax, j.armature,
                                     f"actuator {a.name} on tendon {t.name} (coef {c})")
     return out

@@ -17,12 +17,28 @@ from ..manifest import write_json
 from ..paths import RESULTS_DIR
 from ..stats import describe, mcnemar_exact, wilson
 
-PAIRED_METRICS = ("push_mm", "slip_mm", "lift_mm", "centre_err_mm", "cube_z0_mm", "finger_gap_end_mm")
+PAIRED_METRICS = ("push_mm", "slip_mm", "rot_in_hand_deg", "lift_mm", "centre_err_mm", "cube_z0_mm",
+                  "finger_gap_end_mm")
 
 
 def load(path: Path) -> list[dict]:
     with open(path / "episodes.jsonl", encoding="utf-8") as f:
         return [json.loads(line) for line in f]
+
+
+def run_conditions(path: Path) -> dict:
+    """What must match for two runs to be paired: task, seed, n. Backend options are reported, not required."""
+    s = json.loads((path / "summary.json").read_text(encoding="utf-8"))
+    m = json.loads((path / "manifest.json").read_text(encoding="utf-8"))
+    return {"task_digest": s["task_digest"], "seed": s["seed"], "n": s["n"],
+            "backend": s["backend"], "backend_kwargs": m["params"].get("backend_kwargs", {}),
+            "git": m["git"], "versions": m["versions"]}
+
+
+def check_paired(ca: dict, cb: dict) -> None:
+    for key in ("task_digest", "seed", "n"):
+        if ca[key] != cb[key]:
+            raise SystemExit(f"runs are not comparable: {key} differs ({ca[key]} vs {cb[key]})")
 
 
 def compare(a: list[dict], b: list[dict], name_a: str, name_b: str) -> dict:
@@ -33,6 +49,8 @@ def compare(a: list[dict], b: list[dict], name_a: str, name_b: str) -> dict:
             raise ValueError(f"episode {ea['index']}: poses differ, runs are not paired")
     sa = np.array([e["success"] for e in a])
     sb = np.array([e["success"] for e in b])
+    ha = np.array([bool(e.get("held")) for e in a])
+    hb = np.array([bool(e.get("held")) for e in b])
     both, only_a, only_b, neither = (int(np.sum(sa & sb)), int(np.sum(sa & ~sb)), int(np.sum(~sa & sb)),
                                      int(np.sum(~sa & ~sb)))
     fa = [e["failure"] or "success" for e in a]
@@ -56,6 +74,9 @@ def compare(a: list[dict], b: list[dict], name_a: str, name_b: str) -> dict:
         "b": name_b,
         "n": len(a),
         "success": {name_a: wilson(int(sa.sum()), len(a)), name_b: wilson(int(sb.sum()), len(b))},
+        "held": {name_a: wilson(int(ha.sum()), len(a)), name_b: wilson(int(hb.sum()), len(b)),
+                 "agreement_rate": float(np.mean(ha == hb)),
+                 "mcnemar_p": mcnemar_exact(int(np.sum(ha & ~hb)), int(np.sum(~ha & hb)))},
         "agreement": {"both_success": both, f"only_{name_a}": only_a, f"only_{name_b}": only_b,
                       "both_fail": neither, "agreement_rate": (both + neither) / len(a),
                       "mcnemar_p": mcnemar_exact(only_a, only_b)},
@@ -71,7 +92,7 @@ def plot(a: list[dict], b: list[dict], name_a: str, name_b: str, path: Path) -> 
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
 
-    fig, axes = plt.subplots(1, 3, figsize=(15, 4.4))
+    fig, axes = plt.subplots(1, 4, figsize=(20, 4.4))
     # 1) Outcome agreement over the task region.
     ax = axes[0]
     cats = {"both success": ("#4c72b0", "o"), f"only {name_a}": ("#dd8452", "s"), f"only {name_b}": ("#c44e52", "D"),
@@ -99,15 +120,23 @@ def plot(a: list[dict], b: list[dict], name_a: str, name_b: str, path: Path) -> 
         x = np.array([e["slip_mm"] for e in e_list if "slip_mm" in e])
         ax.hist(np.clip(x, 1e-2, None), bins=np.logspace(-2, 2, 41), alpha=0.6, color=color, label=name)
     ax.set_xscale("log")
-    ax.axvline(20, color="k", ls="--", lw=1)
-    ax.text(21, ax.get_ylim()[1] * 0.9, "success limit", fontsize=8)
-    ax.set_xlabel("slip in grasp during lift + hold (mm)")
+    ax.set_xlabel("cube displacement in the hand frame, close -> end (mm)")
     ax.set_ylabel("episodes")
-    ax.set_title("Cube slip")
+    ax.set_title("Cube slip in grasp")
     ax.legend()
 
-    # 3) Arm tracking error at phase ends (same commands, so this is actuation + load).
+    # 3) Rotation of the cube in the hand during lift + hold.
     ax = axes[2]
+    for e_list, name, color in ((a, name_a, "#4c72b0"), (b, name_b, "#c44e52")):
+        x = np.array([e["rot_in_hand_deg"] for e in e_list if "rot_in_hand_deg" in e])
+        ax.hist(np.clip(x, 1e-3, None), bins=np.logspace(-3, 2.3, 43), alpha=0.6, color=color, label=name)
+    ax.set_xscale("log")
+    ax.set_xlabel("cube rotation in the hand frame, close -> end (deg)")
+    ax.set_title("Cube rotation in grasp")
+    ax.legend()
+
+    # 4) Arm tracking error at phase ends (same commands, so this is actuation + load).
+    ax = axes[3]
     phases = ("pregrasp", "descend", "lift")
     data, labels, colors = [], [], []
     for ph in phases:
@@ -147,12 +176,17 @@ def markdown(s: dict) -> str:
         f"{ag[f'only_{b}']}, both fail {ag['both_fail']} (agreement {ag['agreement_rate']:.1%}, exact McNemar "
         f"p = {ag['mcnemar_p']:.3g}).",
         "",
+        f"Cube still up at the end regardless of how it sits in the hand ('held'): {a} "
+        f"{s['held'][a]['k']}/{s['held'][a]['n']}, {b} {s['held'][b]['k']}/{s['held'][b]['n']} "
+        f"(agreement {s['held']['agreement_rate']:.1%}, McNemar p = {s['held']['mcnemar_p']:.3g}).",
+        "",
         f"| metric (p50 / p95) | {a} | {b} | mean paired diff ({b} - {a}) |",
         "| :--- | ---: | ---: | ---: |",
         row("TCP error at pregrasp (mm)", "ee_err_mm.pregrasp"),
         row("TCP error at grasp (mm)", "ee_err_mm.descend"),
         row("TCP error at lift (mm)", "ee_err_mm.lift"),
         row("cube slip in grasp (mm)", "slip_mm"),
+        row("cube rotation in grasp (deg)", "rot_in_hand_deg"),
         row("lift height (mm)", "lift_mm", "{:.1f}"),
         row("cube push before grasp (mm)", "push_mm", "{:.3f}"),
         row("cube rest height after settle (mm)", "cube_z0_mm", "{:.3f}"),
@@ -174,7 +208,10 @@ def main(argv: list[str] | None = None) -> None:
     pb = Path(args.b) if args.b else RESULTS_DIR / "x1" / args.tag / "isaac"
     out = Path(args.out) if args.out else RESULTS_DIR / "x1" / args.tag / f"compare_{args.name_a}_{args.name_b}"
     a, b = load(pa), load(pb)
+    ca, cb = run_conditions(pa), run_conditions(pb)
+    check_paired(ca, cb)
     s = compare(a, b, args.name_a, args.name_b)
+    s["conditions"] = {args.name_a: ca, args.name_b: cb}
     s["inputs"] = {"a": pa.resolve().relative_to(RESULTS_DIR.parent).as_posix(),
                    "b": pb.resolve().relative_to(RESULTS_DIR.parent).as_posix()}
     write_json(out / "summary.json", s)

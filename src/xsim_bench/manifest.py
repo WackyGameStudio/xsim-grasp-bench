@@ -31,10 +31,15 @@ def _git(*args: str) -> str | None:
     return out.stdout.strip() if out.returncode == 0 else None
 
 
+# Paths whose uncommitted changes could change a result. Result files written by other runs do not count.
+CODE_PATHS = ("src", "tools", "assets/franka_emika_panda", "pyproject.toml", "uv.lock")
+
+
 def git_state() -> dict:
     commit = _git("rev-parse", "HEAD")
-    status = _git("status", "--porcelain")
-    return {"commit": commit or "uncommitted", "dirty": bool(status) if status is not None else None}
+    status = _git("status", "--porcelain", "--", *CODE_PATHS)
+    return {"commit": commit or "uncommitted", "code_dirty": bool(status) if status is not None else None,
+            "code_paths": list(CODE_PATHS)}
 
 
 def build_manifest(experiment: str, params: dict, assets: dict[str, Path], versions: dict | None = None) -> dict:

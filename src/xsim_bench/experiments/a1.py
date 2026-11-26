@@ -100,6 +100,28 @@ def dynamic_checks(backend) -> dict:
             "step_j4_err_rad": step.tolist(), "step_j4_max_abs_mrad": float(np.max(np.abs(step)) * 1e3)}
 
 
+def mimic_check(be) -> dict:
+    """Drive only finger_joint2 (finger_joint1 has no drive) from open to closed for 0.5 s. If the MJCF equality
+    survived the conversion as a coupling, finger_joint1 follows."""
+    art = be.art
+    k, d = art.get_dof_gains()
+    k, d = k.numpy().copy(), d.numpy().copy()
+    names = list(art.dof_names)
+    i1, i2 = names.index("finger_joint1"), names.index("finger_joint2")
+    k[0, i1], d[0, i1] = 0.0, 0.0
+    k[0, i2], d[0, i2] = 50.0, 6.0
+    art.set_dof_gains(stiffnesses=k, dampings=d)
+    q0 = HOME_Q.copy()
+    be.reset(PARK, q0)
+    tgt = q0.copy()
+    tgt[7], tgt[8] = 0.04, 0.0
+    for _ in range(25):
+        be.step(tgt)
+    q = be.state().q
+    coupled = abs(q[7] - q[8]) < 1e-3 and q[7] < 0.02
+    return {"finger_joint1": float(q[7]), "finger_joint2": float(q[8]), "coupled": bool(coupled)}
+
+
 def build_rows(model, exp_drives, usd, rt_before, rt_after) -> list[dict]:
     rows = []
 
@@ -148,8 +170,13 @@ def build_rows(model, exp_drives, usd, rt_before, rt_after) -> list[dict]:
         row("armature", j.name, j.armature, {"physx": u["physx_armature"], "newton": u["newton_armature"]},
             rb["armature"], ra["armature"],
             verdict(_close(j.armature, rb["armature"]), _close(j.armature, ra["armature"])))
-        row("passive joint damping", j.name, j.damping, {"newton": u["newton_damping"]}, None, None, "lost",
-            "no PhysX joint field; drive damping dominates (200-450 arm)")
+        if d is not None:
+            # PhysX has no passive joint damping field; the fixups fold it into the drive damping.
+            row("passive joint damping (folded into drive)", j.name, j.damping, {"newton": u["newton_damping"]},
+                rb["damping"] - d.servo_damping, ra["damping"] - d.servo_damping,
+                verdict(_close(j.damping, rb["damping"] - d.servo_damping, abs_=1e-3),
+                        _close(j.damping, ra["damping"] - d.servo_damping, abs_=1e-3)),
+                "runtime value = drive damping - servo kd")
     return rows
 
 
@@ -172,6 +199,7 @@ def main(argv: list[str] | None = None) -> None:
     usd = usd_static(omni.usd.get_context().get_stage(), ROBOT)
     rt_before = runtime(be)
     dyn_before = dynamic_checks(be)
+    mimic_before = mimic_check(be)
     versions = be.versions()
     be.close()
 
@@ -179,21 +207,19 @@ def main(argv: list[str] | None = None) -> None:
     rt_after = runtime(be)
     dyn_after = dynamic_checks(be)
     settings = be.settings()
+    mimic_after = mimic_check(be)
     be.close()
 
     mj = MujocoBackend(spec)
     dyn_mujoco = dynamic_checks(mj)
 
     rows = build_rows(model, exp, usd, rt_before, rt_after)
-    rows.append({"group": "gripper actuation", "item": "tendon servo 'split'",
-                 "expected": "kp 100 N/m, kd 10 on mean opening",
-                 "usd": f"MjcActuator prims in PhysX variant: {usd['counts']['MjcActuator']}",
-                 "runtime_before": "finger drives 0 N/m", "runtime_after": "per-finger PD 50 N/m, 5 N*s/m",
-                 "verdict": "fixed", "note": "converted as per-finger drives (see drive rows)"})
     rows.append({"group": "finger coupling", "item": "equality finger_joint1 = finger_joint2",
-                 "expected": "joint equality", "usd": f"NewtonMimicAPI on {usd['counts']['NewtonMimicAPI']} joint",
-                 "runtime_before": "coupled (PhysX reads the mimic)", "runtime_after": "coupled",
-                 "verdict": "match", "note": "behaviour checked in docs/mjcf_import_spike.md"})
+                 "expected": "coupled", "usd": f"NewtonMimicAPI on {usd['counts']['NewtonMimicAPI']} joint(s)",
+                 "runtime_before": mimic_before, "runtime_after": mimic_after,
+                 "verdict": ("match" if mimic_before["coupled"] and mimic_after["coupled"]
+                             else "fixed" if mimic_after["coupled"] else "mismatch"),
+                 "note": "only finger_joint2 driven for 0.5 s; finger_joint1 must follow"})
     for name, key in (("hold home 1 s, max arm error (mrad)", "hold_home_max_abs_mrad"),
                       ("joint4 +0.3 rad step, max arm error after 1 s (mrad)", "step_j4_max_abs_mrad")):
         m, b, a = dyn_mujoco[key], dyn_before[key], dyn_after[key]
