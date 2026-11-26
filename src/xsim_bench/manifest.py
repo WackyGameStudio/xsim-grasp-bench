@@ -42,6 +42,31 @@ def git_state() -> dict:
             "code_paths": list(CODE_PATHS)}
 
 
+def host_info() -> dict:
+    """CPU model and the SIMD extensions NumPy dispatches to: floating-point results can depend on both."""
+    cpu = platform.processor() or None
+    try:
+        for line in Path("/proc/cpuinfo").read_text(encoding="utf-8").splitlines():
+            if line.startswith("model name"):
+                cpu = line.split(":", 1)[1].strip()
+                break
+    except OSError:
+        pass
+    if sys.platform == "win32":
+        try:
+            import winreg
+
+            with winreg.OpenKey(winreg.HKEY_LOCAL_MACHINE, r"HARDWARE\DESCRIPTION\System\CentralProcessor\0") as k:
+                cpu = str(winreg.QueryValueEx(k, "ProcessorNameString")[0]).strip()
+        except OSError:
+            pass
+    try:
+        simd = np.show_config(mode="dicts")["SIMD Extensions"]
+    except Exception:  # noqa: BLE001 - informational only
+        simd = None
+    return {"cpu": cpu, "numpy_simd": simd}
+
+
 def build_manifest(experiment: str, params: dict, assets: dict[str, Path], versions: dict | None = None) -> dict:
     return {
         "schema": "xsim-manifest/v1",
@@ -53,6 +78,7 @@ def build_manifest(experiment: str, params: dict, assets: dict[str, Path], versi
                    for name, p in assets.items()},
         "versions": {"python": sys.version.split()[0], "numpy": np.__version__, **(versions or {})},
         "platform": platform.platform(),
+        "host": host_info(),
     }
 
 

@@ -2,11 +2,11 @@
 
 Usage: python tools/ci_cross_os.py <artifact_dir> <reference_summary.json>
 
-Each run directory holds summary.json and, if available, episodes.jsonl. Prints a Markdown report:
-run digests, and per episode whether the trajectory hash and outcome match the reference and how far
-the metrics moved. Fails only if the runs were not the same experiment (n, seed, task or poses differ).
-Digest differences across OSes are reported, not failed: MuJoCo does not promise bitwise equality
-across platforms and builds.
+Each run directory holds summary.json and, if available, episodes.jsonl and manifest.json. Prints a
+Markdown report: run digests and CPUs, and per episode whether the commanded plan, the trajectory and
+the outcome match the reference and how far the metrics moved. Fails only if the runs were not the
+same experiment (n, seed, task or poses differ). Digest differences across machines are reported, not
+failed: neither MuJoCo nor NumPy/OpenBLAS promises bitwise equality across CPUs and builds.
 """
 
 from __future__ import annotations
@@ -17,6 +17,10 @@ from pathlib import Path
 
 KEYS = ("n", "seed", "task_digest", "poses_sha256")
 NOT_METRICS = {"index", "pose", "grasp_yaw", "wall_s", "control_steps"}
+
+
+def read_json(path: Path) -> dict | None:
+    return json.loads(path.read_text(encoding="utf-8")) if path.exists() else None
 
 
 def load_episodes(run_dir: Path) -> list[dict] | None:
@@ -39,17 +43,23 @@ def numeric(e: dict, prefix: str = "") -> dict[str, float]:
 
 
 def episode_diff(ref: list[dict], other: list[dict]) -> dict:
-    same_hash = sum(a.get("traj_sha256") == b.get("traj_sha256") for a, b in zip(ref, other))
-    same_outcome = sum(a["success"] == b["success"] and a["failure"] == b["failure"] for a, b in zip(ref, other))
+    pairs = list(zip(ref, other))
+    has_plan = all("plan_sha256" in a and "plan_sha256" in b for a, b in pairs)
     worst, worst_key = 0.0, "-"
-    for a, b in zip(ref, other):
+    for a, b in pairs:
         ma, mb = numeric(a), numeric(b)
         for k in ma.keys() & mb.keys():
             d = abs(ma[k] - mb[k])
             if d > worst:
                 worst, worst_key = d, k
-    return {"n": min(len(ref), len(other)), "same_hash": same_hash, "same_outcome": same_outcome,
-            "max_abs_diff": worst, "max_abs_diff_metric": worst_key}
+    return {
+        "n": len(pairs),
+        "same_plan": sum(a["plan_sha256"] == b["plan_sha256"] for a, b in pairs) if has_plan else None,
+        "same_traj": sum(a.get("traj_sha256") == b.get("traj_sha256") for a, b in pairs),
+        "same_outcome": sum(a["success"] == b["success"] and a["failure"] == b["failure"] for a, b in pairs),
+        "max_abs_diff": worst,
+        "max_abs_diff_metric": worst_key,
+    }
 
 
 def main(argv: list[str]) -> int:
@@ -59,27 +69,30 @@ def main(argv: list[str]) -> int:
     if len(dirs) < 3:
         print(f"expected 2 CI summaries under {art}, found {len(dirs) - 1}")
         return 1
-    runs = {name: json.loads((d / "summary.json").read_text(encoding="utf-8")) for name, d in dirs.items()}
+    runs = {name: read_json(d / "summary.json") for name, d in dirs.items()}
     episodes = {name: load_episodes(d) for name, d in dirs.items()}
+    cpus = {name: ((read_json(d / "manifest.json") or {}).get("host") or {}).get("cpu") for name, d in dirs.items()}
     ref_name = next(iter(runs))
     ref = runs[ref_name]
     mismatched = [name for name, s in runs.items() if any(s.get(k) != ref.get(k) for k in KEYS)]
 
-    print("### R1 run digest across platforms\n")
-    print("| run | n | seed | success | run digest | same as reference | episodes: same hash | same outcome "
-          "| max abs metric diff |")
-    print("| :--- | ---: | ---: | ---: | :--- | :--- | ---: | ---: | :--- |")
+    print("### R1 run digest across machines\n")
+    print("| run | CPU | success | run digest | same as reference | episodes: same plan | same trajectory "
+          "| same outcome | max abs metric diff |")
+    print("| :--- | :--- | ---: | :--- | :--- | ---: | ---: | ---: | :--- |")
     for name, s in runs.items():
         same = "yes" if s["run_digest"] == ref["run_digest"] else "**no**"
-        cols = ["-", "-", "-"]
+        cols = ["-", "-", "-", "-"]
         if name != ref_name and episodes[name] is not None and episodes[ref_name] is not None:
             d = episode_diff(episodes[ref_name], episodes[name])
-            cols = [f"{d['same_hash']}/{d['n']}", f"{d['same_outcome']}/{d['n']}",
-                    f"{d['max_abs_diff']:.2e} ({d['max_abs_diff_metric']})"]
-        print(f"| {name} | {s['n']} | {s['seed']} | {s['success']['k']}/{s['success']['n']} "
+            n = d["n"]
+            cols = ["-" if d["same_plan"] is None else f"{d['same_plan']}/{n}", f"{d['same_traj']}/{n}",
+                    f"{d['same_outcome']}/{n}", f"{d['max_abs_diff']:.2e} ({d['max_abs_diff_metric']})"]
+        print(f"| {name} | {cpus[name] or '-'} | {s['success']['k']}/{s['success']['n']} "
               f"| `{s['run_digest'][:16]}` | {same} | " + " | ".join(cols) + " |")
     digests = {s["run_digest"] for s in runs.values()}
-    print(f"\nDistinct digests: {len(digests)} of {len(runs)} runs. Metric units as recorded (mm, deg, m/s).")
+    print(f"\nn = {ref['n']}, seed = {ref['seed']}. Distinct digests: {len(digests)} of {len(runs)} runs. "
+          "Metric units as recorded (mm, deg, m/s).")
     if mismatched:
         print(f"\nNot the same experiment ({', '.join(KEYS)} differ): {', '.join(mismatched)}")
         return 1

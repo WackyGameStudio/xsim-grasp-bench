@@ -109,6 +109,8 @@ def run_episode(backend, tree: KinematicTree, spec: TaskSpec, plan: GraspPlan, i
         "finger_gap_end_mm": finger_gap_end * 1e3,
         "max_cube_speed": float(np.max(speed)),
         "traj_sha256": h.hexdigest(),
+        # Hash of the commanded targets alone: separates planner (NumPy/BLAS) differences from simulator ones.
+        "plan_sha256": hashlib.sha256(np.ascontiguousarray(plan.q_targets).tobytes()).hexdigest(),
     })
     if record:
         result["_trajectory"] = {"q": qs, "cube_pos": cube, "cube_quat": cube_quat, "phase": plan.phase}

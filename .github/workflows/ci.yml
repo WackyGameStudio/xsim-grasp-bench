@@ -31,6 +31,7 @@ jobs:
           path: |
             results/r1/ci/mujoco/summary.json
             results/r1/ci/mujoco/episodes.jsonl
+            results/r1/ci/mujoco/manifest.json
 
   # Same-OS repeats must match (R1 above fails otherwise). Across OSes MuJoCo makes no bitwise promise,
   # so this job only reports whether the run digests agree with each other and with the committed reference.
