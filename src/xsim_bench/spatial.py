@@ -66,3 +66,25 @@ def rotation_angle(Ra, Rb) -> float:
     s = 0.5 * np.linalg.norm([Rd[2, 1] - Rd[1, 2], Rd[0, 2] - Rd[2, 0], Rd[1, 0] - Rd[0, 1]])
     c = 0.5 * (np.trace(Rd) - 1.0)
     return float(np.arctan2(s, c))
+
+
+def mat_to_rotvec(R) -> np.ndarray:
+    """Rotation vector (axis * angle, rad) of a rotation matrix."""
+    R = np.asarray(R, dtype=float)
+    v = 0.5 * np.array([R[2, 1] - R[1, 2], R[0, 2] - R[2, 0], R[1, 0] - R[0, 1]])
+    s = np.linalg.norm(v)
+    c = 0.5 * (np.trace(R) - 1.0)
+    angle = np.arctan2(s, c)
+    if s > 1e-9:
+        return v / s * angle
+    if c > 0.0:  # angle ~ 0: v ~ axis * angle
+        return v
+    # angle ~ pi: axis from the symmetric part, sign is arbitrary
+    B = 0.5 * (R + np.eye(3))
+    axis = B[:, int(np.argmax(np.diag(B)))]
+    return axis / np.linalg.norm(axis) * angle
+
+
+def rot_z(angle: float) -> np.ndarray:
+    c, s = np.cos(angle), np.sin(angle)
+    return np.array([[c, -s, 0.0], [s, c, 0.0], [0.0, 0.0, 1.0]])

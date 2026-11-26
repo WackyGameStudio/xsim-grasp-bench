@@ -1,0 +1,23 @@
+{
+ "schema": "xsim-manifest/v1",
+ "experiment": "k2",
+ "created_utc": "2026-11-26T09:03:35+00:00",
+ "params": {
+  "task_digest": "42a4d7c1d3b66400"
+ },
+ "git": {
+  "commit": "f81ce6d9e50b1baf2171585144124ef5a2ec6a65",
+  "dirty": true
+ },
+ "assets": {
+  "panda_mjcf": {
+   "path": "assets/franka_emika_panda/panda.xml",
+   "sha256": "c047a49f3c770ff2393e2a74f7e0fbd9d99080a305407254f8ff53ac053cde3b"
+  }
+ },
+ "versions": {
+  "python": "3.12.13",
+  "numpy": "2.5.5"
+ },
+ "platform": "Windows-11-10.0.26300-SP0"
+}
