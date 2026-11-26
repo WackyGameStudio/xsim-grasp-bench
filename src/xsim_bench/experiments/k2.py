@@ -10,39 +10,17 @@ import datetime as _dt
 
 import numpy as np
 
+from ..control.grasp import plan_waypoints
 from ..kinematics import KinematicTree, load_mjcf
-from ..kinematics.ik import IkParams, manipulability, solve_ik
+from ..kinematics.ik import manipulability
 from ..manifest import build_manifest, write_json
 from ..paths import RESULTS_DIR
-from ..robot import ARM_JOINTS, HOME_Q, PANDA_MJCF, TCP_BODY, TCP_OFFSET
-from ..task import TaskSpec, grasp_rotation
+from ..robot import ARM_JOINTS, PANDA_MJCF, TCP_BODY, TCP_OFFSET
+from ..task import TaskSpec
 
 GRID_X = np.round(np.arange(0.20, 0.8001, 0.025), 4)
 GRID_Y = np.round(np.arange(-0.40, 0.4001, 0.025), 4)
 GRID_YAW_DEG = (-45.0, 0.0, 45.0)
-
-
-def plan_waypoints(tree: KinematicTree, spec: TaskSpec, x: float, y: float, yaw: float, params=IkParams()):
-    """IK chain used by the grasp controller: home -> pregrasp -> grasp -> lift. Returns (ok, [q...], info)."""
-    active = [tree.model.joint_names.index(j) for j in ARM_JOINTS]
-    R = grasp_rotation(yaw)
-    z0 = spec.cube_half
-    targets = {
-        "pregrasp": np.array([x, y, z0 + spec.pregrasp_height]),
-        "grasp": np.array([x, y, z0]),
-        "lift": np.array([x, y, z0 + spec.lift_height]),
-    }
-    q = HOME_Q.copy()
-    q[7:] = spec.gripper_open
-    out, iters = {}, {}
-    for name, p in targets.items():
-        r = solve_ik(tree, TCP_BODY, TCP_OFFSET, p, R, q, active, q_rest=HOME_Q, params=params)
-        iters[name] = r.iterations
-        if not r.converged:
-            return False, out, {"failed_at": name, "iterations": iters}
-        q = r.q
-        out[name] = r.q
-    return True, out, {"iterations": iters}
 
 
 def joint_margin(tree: KinematicTree, q: np.ndarray, active) -> float:

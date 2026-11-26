@@ -39,9 +39,9 @@ class TaskSpec:
     success_radius: float = 0.02  # cube centre to TCP distance at the end
     gripper_open: float = 0.04  # per-finger opening, m
     gripper_closed: float = 0.0
-    # Phase durations (s): move to pregrasp, descend, close, lift, hold
+    # Phase durations (s), in order: settle at home, move to pregrasp, descend, close, lift, hold
     durations: dict = field(default_factory=lambda: {
-        "pregrasp": 2.0, "descend": 1.0, "close": 0.8, "lift": 1.2, "hold": 1.0,
+        "settle": 0.2, "pregrasp": 2.0, "descend": 1.0, "close": 0.8, "lift": 1.2, "hold": 1.0,
     })
     physics_dt: float = 0.002
     control_dt: float = 0.02

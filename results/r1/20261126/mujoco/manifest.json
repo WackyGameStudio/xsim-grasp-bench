@@ -1,0 +1,95 @@
+{
+ "schema": "xsim-manifest/v1",
+ "experiment": "r1",
+ "created_utc": "2026-11-26T09:07:50+00:00",
+ "params": {
+  "backend": "mujoco",
+  "n": 20,
+  "seed": 0,
+  "repeat": 3,
+  "task": {
+   "cube_size": 0.05,
+   "cube_mass": 0.1,
+   "friction": 1.0,
+   "region_x": [
+    0.35,
+    0.65
+   ],
+   "region_y": [
+    -0.25,
+    0.25
+   ],
+   "region_yaw": [
+    -0.7853981633974483,
+    0.7853981633974483
+   ],
+   "pregrasp_height": 0.1,
+   "lift_height": 0.15,
+   "success_height": 0.1,
+   "success_radius": 0.02,
+   "gripper_open": 0.04,
+   "gripper_closed": 0.0,
+   "durations": {
+    "settle": 0.2,
+    "pregrasp": 2.0,
+    "descend": 1.0,
+    "close": 0.8,
+    "lift": 1.2,
+    "hold": 1.0
+   },
+   "physics_dt": 0.002,
+   "control_dt": 0.02
+  }
+ },
+ "git": {
+  "commit": "545e0cbee99b5405a4ef25f9d34aff2fa9867540",
+  "dirty": true
+ },
+ "assets": {
+  "panda_mjcf": {
+   "path": "assets/franka_emika_panda/panda.xml",
+   "sha256": "c047a49f3c770ff2393e2a74f7e0fbd9d99080a305407254f8ff53ac053cde3b"
+  }
+ },
+ "versions": {
+  "python": "3.12.13",
+  "numpy": "2.5.5",
+  "mujoco": "3.12.0"
+ },
+ "platform": "Windows-11-10.0.26300-SP0",
+ "simulator_settings": {
+  "timestep": 0.002,
+  "integrator": 3,
+  "cone": 0,
+  "solver": 2,
+  "iterations": 100,
+  "substeps": 10,
+  "cube_friction": [
+   1.0,
+   0.005,
+   0.0001
+  ],
+  "gripper": "Menagerie tendon actuator (kp 100 N/m on mean opening, kd 10)",
+  "arm": "Menagerie position actuators (kp 4500/3500/2000, kd = kp/10)"
+ },
+ "timing": [
+  {
+   "backend_build_s": 0.2668178000021726,
+   "episodes_s": 4.458059799973853,
+   "physics_steps": 62000,
+   "physics_steps_per_s": 13907.395320350714
+  },
+  {
+   "backend_build_s": 0.05592449998948723,
+   "episodes_s": 5.007661199953873,
+   "physics_steps": 62000,
+   "physics_steps_per_s": 12381.029291792165
+  },
+  {
+   "backend_build_s": 0.05489840003428981,
+   "episodes_s": 4.415129099972546,
+   "physics_steps": 62000,
+   "physics_steps_per_s": 14042.624484159596
+  }
+ ]
+}

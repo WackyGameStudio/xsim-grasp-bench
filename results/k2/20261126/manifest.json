@@ -1,12 +1,12 @@
 {
  "schema": "xsim-manifest/v1",
  "experiment": "k2",
- "created_utc": "2026-11-26T09:03:35+00:00",
+ "created_utc": "2026-11-26T09:11:17+00:00",
  "params": {
-  "task_digest": "42a4d7c1d3b66400"
+  "task_digest": "24fc85ae2316e544"
  },
  "git": {
-  "commit": "f81ce6d9e50b1baf2171585144124ef5a2ec6a65",
+  "commit": "545e0cbee99b5405a4ef25f9d34aff2fa9867540",
   "dirty": true
  },
  "assets": {

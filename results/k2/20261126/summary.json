@@ -23,6 +23,7 @@
   "gripper_open": 0.04,
   "gripper_closed": 0.0,
   "durations": {
+   "settle": 0.2,
    "pregrasp": 2.0,
    "descend": 1.0,
    "close": 0.8,
