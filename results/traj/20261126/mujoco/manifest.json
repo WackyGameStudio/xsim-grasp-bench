@@ -1,7 +1,7 @@
 {
  "schema": "xsim-manifest/v1",
  "experiment": "traj",
- "created_utc": "2026-11-26T10:08:06+00:00",
+ "created_utc": "2026-11-26T12:50:58+00:00",
  "params": {
   "backend": "mujoco",
   "n": 200,
@@ -43,8 +43,8 @@
   }
  },
  "git": {
-  "commit": "a8b8c9f3e3a60d8904f517591b7e55ff484237b2",
-  "code_dirty": true,
+  "commit": "a581f40ee6b87baaa80598db91b35e399db56848",
+  "code_dirty": false,
   "code_paths": [
    "src",
    "tools",
@@ -81,14 +81,25 @@
   "gripper": "Menagerie tendon actuator (kp 100 N/m on mean opening, kd 10)",
   "arm": "Menagerie position actuators (kp 4500/3500/2000, kd = kp/10)"
  },
+ "git_at_start": {
+  "commit": "a581f40ee6b87baaa80598db91b35e399db56848",
+  "code_dirty": false,
+  "code_paths": [
+   "src",
+   "tools",
+   "assets/franka_emika_panda",
+   "pyproject.toml",
+   "uv.lock"
+  ]
+ },
  "timing": [
   {
-   "backend_build_s": 0.43480889999773353,
-   "total_s": 0.5050507000414655,
-   "planning_s": 0.3341496000648476,
-   "simulation_s": 0.17090109997661784,
+   "backend_build_s": 0.5146770999999717,
+   "total_s": 0.742825899971649,
+   "planning_s": 0.5356404999620281,
+   "simulation_s": 0.20718540000962093,
    "physics_steps": 6200,
-   "physics_steps_per_s": 36278.291952762534
+   "physics_steps_per_s": 29924.888528400625
   }
  ]
 }

@@ -1,7 +1,7 @@
 {
  "schema": "xsim-manifest/v1",
  "experiment": "a1",
- "created_utc": "2026-11-26T10:50:04+00:00",
+ "created_utc": "2026-11-26T12:43:53+00:00",
  "params": {
   "task": {
    "cube_size": 0.05,
@@ -38,8 +38,8 @@
   }
  },
  "git": {
-  "commit": "a8b8c9f3e3a60d8904f517591b7e55ff484237b2",
-  "code_dirty": true,
+  "commit": "d184894e08ae1808f4b8f72629164877de2da957",
+  "code_dirty": false,
   "code_paths": [
    "src",
    "tools",

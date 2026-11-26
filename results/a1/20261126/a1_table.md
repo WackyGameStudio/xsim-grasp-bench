@@ -49,6 +49,6 @@
 | drive stiffness (N/m) | finger_joint2 | 50 | 0 | 0 | 50 | fixed |
 | drive damping (N*s/m) | finger_joint1 | 6 | 0 | 0 | 6 | fixed |
 | drive damping (N*s/m) | finger_joint2 | 6 | 0 | 0 | 6 | fixed |
-| finger coupling | equality finger_joint1 = finger_joint2 | coupled | NewtonMimicAPI on 1 joint(s) | finger_joint1 0.04, finger_joint2 0.04, coupled False | finger_joint1 0.02015, finger_joint2 0.02015, coupled False | mismatch |
+| finger coupling | equality finger_joint1 = finger_joint2 | coupled | NewtonMimicAPI on 1 joint(s) | finger_joint1 0.0005381, finger_joint2 0.0005381, coupled True | finger_joint1 7.861e-07, finger_joint2 7.856e-07, coupled True | match |
 | dynamics vs MuJoCo | hold home 1 s, max arm error (mrad) | 6.582 | — | 0.619 | 6.802 | fixed |
 | dynamics vs MuJoCo | joint4 +0.3 rad step, max arm error after 1 s (mrad) | 6.119 | — | 0.6368 | 6.339 | fixed |

@@ -1,9 +1,8 @@
 {
  "schema": "xsim-a1/v1",
  "verdicts": {
-  "match": 49,
-  "fixed": 40,
-  "mismatch": 1
+  "match": 50,
+  "fixed": 40
  },
  "rows": [
   {
@@ -1035,16 +1034,16 @@
    "expected": "coupled",
    "usd": "NewtonMimicAPI on 1 joint(s)",
    "runtime_before": {
-    "finger_joint1": 0.03999985754489899,
-    "finger_joint2": 0.03999984636902809,
-    "coupled": false
+    "finger_joint1": 0.0005380915245041251,
+    "finger_joint2": 0.000538077496457845,
+    "coupled": true
    },
    "runtime_after": {
-    "finger_joint1": 0.020146582275629044,
-    "finger_joint2": 0.020146390423178673,
-    "coupled": false
+    "finger_joint1": 7.860692221584031e-07,
+    "finger_joint2": 7.856083357182797e-07,
+    "coupled": true
    },
-   "verdict": "mismatch",
+   "verdict": "match",
    "note": "only finger_joint2 driven for 0.5 s; finger_joint1 must follow"
   },
   {

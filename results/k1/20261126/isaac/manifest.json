@@ -1,0 +1,38 @@
+{
+ "schema": "xsim-manifest/v1",
+ "experiment": "k1",
+ "created_utc": "2026-11-26T12:51:31+00:00",
+ "params": {
+  "n": 1000,
+  "seed": 0,
+  "column": "isaac"
+ },
+ "git": {
+  "commit": "a581f40ee6b87baaa80598db91b35e399db56848",
+  "code_dirty": false,
+  "code_paths": [
+   "src",
+   "tools",
+   "assets/franka_emika_panda",
+   "pyproject.toml",
+   "uv.lock"
+  ]
+ },
+ "assets": {
+  "panda_mjcf": {
+   "path": "assets/franka_emika_panda/panda.xml",
+   "sha256": "c047a49f3c770ff2393e2a74f7e0fbd9d99080a305407254f8ff53ac053cde3b"
+  }
+ },
+ "versions": {
+  "python": "3.12.13",
+  "numpy": "2.5.5",
+  "importer_mjcf": "3.13.0",
+  "isaacsim": "6.2.0.0",
+  "isaacsim-kernel": "6.2.0.0"
+ },
+ "platform": "Windows-11-10.0.26300-SP0",
+ "timing": {
+  "isaac_teleport_and_read_us_per_sample": 1792.1122999978252
+ }
+}

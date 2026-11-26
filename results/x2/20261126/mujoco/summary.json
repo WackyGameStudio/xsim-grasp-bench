@@ -71,7 +71,7 @@
     true,
     true
    ],
-   "physics_steps_per_s": 25800.184395299657
+   "physics_steps_per_s": 27492.79012738351
   },
   {
    "friction": 0.5,
@@ -131,7 +131,7 @@
     false,
     true
    ],
-   "physics_steps_per_s": 23870.98609701197
+   "physics_steps_per_s": 23359.202519402905
   },
   {
    "friction": 0.5,
@@ -191,7 +191,7 @@
     false,
     false
    ],
-   "physics_steps_per_s": 27834.16065897158
+   "physics_steps_per_s": 39568.491560552786
   },
   {
    "friction": 0.5,
@@ -251,7 +251,7 @@
     false,
     false
    ],
-   "physics_steps_per_s": 29613.551279731088
+   "physics_steps_per_s": 44781.512803340695
   },
   {
    "friction": 1.0,
@@ -309,7 +309,7 @@
     true,
     true
    ],
-   "physics_steps_per_s": 20918.9103737087
+   "physics_steps_per_s": 26091.649358498285
   },
   {
    "friction": 1.0,
@@ -369,7 +369,7 @@
     false,
     true
    ],
-   "physics_steps_per_s": 20543.627458503
+   "physics_steps_per_s": 27662.817205945394
   },
   {
    "friction": 1.0,
@@ -430,7 +430,7 @@
     false,
     true
    ],
-   "physics_steps_per_s": 22550.107247690063
+   "physics_steps_per_s": 38969.51773100308
   },
   {
    "friction": 1.0,
@@ -490,7 +490,7 @@
     false,
     false
    ],
-   "physics_steps_per_s": 30089.651145327818
+   "physics_steps_per_s": 38588.21889493101
   },
   {
    "friction": 1.5,
@@ -548,7 +548,7 @@
     true,
     true
    ],
-   "physics_steps_per_s": 28535.831106976486
+   "physics_steps_per_s": 25392.761513818117
   },
   {
    "friction": 1.5,
@@ -606,7 +606,7 @@
     true,
     true
    ],
-   "physics_steps_per_s": 27534.30029860674
+   "physics_steps_per_s": 25030.431149060336
   },
   {
    "friction": 1.5,
@@ -666,7 +666,7 @@
     false,
     true
    ],
-   "physics_steps_per_s": 42782.06230713701
+   "physics_steps_per_s": 31599.589570763495
   },
   {
    "friction": 1.5,
@@ -726,7 +726,7 @@
     false,
     false
    ],
-   "physics_steps_per_s": 45810.08748831847
+   "physics_steps_per_s": 42114.68139962731
   }
  ]
 }

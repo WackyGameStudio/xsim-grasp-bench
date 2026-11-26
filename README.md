@@ -9,14 +9,16 @@
 | 질문 | 결과 | 상세 |
 | :--- | :--- | :--- |
 | 변환한 자산이 원본과 같은가 (A1) | Isaac MJCF importer 출력에서 **팔 drive 게인이 57.3배(180/π) 과대**였다. armature, 수동 감쇠, 그리퍼 구동도 빠져 있었다. MJCF에서 다시 계산해 보정하자 PhysX 런타임 값이 원본과 일치했고, 정적 처짐도 MuJoCo와 3% 이내로 맞았다(보정 전에는 10분의 1) | [A1](docs/experiments.md#a1--자산-변환-검사) |
-| 운동학이 같은가 (K1) | 직접 짠 NumPy FK 대비 MuJoCo 오차 **1.6e-15 m**, Isaac(PhysX, float32) <!-- K1_ISAAC_SHORT --> | [K1](docs/experiments.md#k1--운동학-교차-검증) |
+| 운동학이 같은가 (K1) | 직접 짠 NumPy FK 대비 MuJoCo 오차 **1.6e-15 m**, Isaac(PhysX, float32)는 자기 베이스 기준 **8.4e-7 m**. 다만 고정 베이스 자체가 팔 무게에 29 µm 처져 있었다 | [K1](docs/experiments.md#k1--운동학-교차-검증) |
 | 같은 명령, 같은 자세 200개에서 판정이 같은가 (X1) | 성공률 MuJoCo **194/200**, Isaac **200/200**. 같은 자세 기준 일치율 97%, 불일치 6건은 모두 "MuJoCo만 실패"(exact McNemar p = 0.031). 큐브가 손에 들려 있는지(held)로 보면 둘 다 200/200 | [X1](docs/experiments.md#x1--같은-자세-같은-명령-두-시뮬레이터) |
 | 차이는 어디서 오나 | 팔 추종 오차는 거의 같다(lift 시점 p50 9.3 vs 9.5 mm). 차이는 **접촉**에서 난다. 들어 올리는 동안 큐브가 손 안에서 MuJoCo는 6.5 mm 밀리고 14° 돌며, Isaac은 0.07 mm, 0.1°다. MuJoCo 실패 6건은 모두 로봇에 가까운 띠(x < 0.40 m)에 몰려 있다 | [X1](docs/experiments.md#x1--같은-자세-같은-명령-두-시뮬레이터) |
-| 어떤 조건에서 갈라지나 (X2) | <!-- X2_SHORT --> | [X2](docs/experiments.md#x2--어디서-갈라지나-마찰--질량) |
-| 보정하지 않았다면 (ablation) | <!-- NOFIX_SHORT --> | [X1 ablation](docs/experiments.md#x1-ablation--보정-없이-돌렸다면) |
-| 재현되는가 (R1) | 같은 seed로 반복하면 MuJoCo는 궤적 해시가 일치한다. Isaac <!-- R1_ISAAC_SHORT --> | [R1](docs/experiments.md#r1--결정론) |
+| 어떤 조건에서 갈라지나 (X2) | 파지 여유가 분명한 조건(가벼운 큐브는 둘 다 성공, 무거운 큐브는 둘 다 실패)에서는 일치한다. **경계 구간에서만 갈라진다.** 마찰 1.0, 0.2 kg에서 MuJoCo 0.20 vs Isaac 1.00 | [X2](docs/experiments.md#x2--어디서-갈라지나-마찰--질량) |
+| 보정하지 않았다면 (ablation) | importer 출력을 그대로 쓰면 그리퍼가 움직이지 않아 **0/200**이다. 팔은 57배 딱딱해서 추종 오차가 MuJoCo의 1/3로 "더 정확해" 보인다. 검사 없이 비교했다면 두 가지 모두 잘못된 결론이 된다 | [X1 ablation](docs/experiments.md#x1-ablation--보정-없이-돌렸다면) |
+| 재현되는가 (R1) | 같은 seed로 반복하면 MuJoCo는 궤적 해시가 일치한다. Isaac도 일치한다. 처음에는 같은 자세라도 앞 에피소드에 따라 궤적이 달라졌는데, 에피소드마다 PhysX 장면을 새로 만들도록 고쳤다 | [R1](docs/experiments.md#r1--결정론) |
 
-<!-- GIF -->
+![paired episode 111](docs/media/x1_pair_111.gif)
+
+자세 #111: 같은 명령을 받은 두 시뮬레이터의 궤적을 같은 렌더러(MuJoCo)로 그렸다. MuJoCo(왼쪽)에서는 큐브가 손 안에서 돌아가 실패(slipped)했고, Isaac(오른쪽)에서는 반듯하게 잡혔다.
 
 ![X1 paired comparison](results/x1/20261126/compare_mujoco_isaac/compare.png)
 

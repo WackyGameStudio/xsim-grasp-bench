@@ -1,0 +1,258 @@
+{
+ "schema": "xsim-manifest/v1",
+ "experiment": "x1_nofix",
+ "created_utc": "2026-11-26T12:05:21+00:00",
+ "params": {
+  "backend": "isaac",
+  "n": 200,
+  "seed": 0,
+  "repeat": 1,
+  "backend_kwargs": {
+   "fixups": false
+  },
+  "task": {
+   "cube_size": 0.05,
+   "cube_mass": 0.1,
+   "friction": 1.0,
+   "region_x": [
+    0.35,
+    0.65
+   ],
+   "region_y": [
+    -0.25,
+    0.25
+   ],
+   "region_yaw": [
+    -0.7853981633974483,
+    0.7853981633974483
+   ],
+   "pregrasp_height": 0.1,
+   "lift_height": 0.15,
+   "success_height": 0.1,
+   "success_radius": 0.02,
+   "gripper_open": 0.04,
+   "gripper_closed": 0.0,
+   "durations": {
+    "settle": 0.2,
+    "pregrasp": 2.0,
+    "descend": 1.0,
+    "close": 0.8,
+    "lift": 1.2,
+    "hold": 1.0
+   },
+   "physics_dt": 0.002,
+   "control_dt": 0.02
+  }
+ },
+ "git": {
+  "commit": "d184894e08ae1808f4b8f72629164877de2da957",
+  "code_dirty": false,
+  "code_paths": [
+   "src",
+   "tools",
+   "assets/franka_emika_panda",
+   "pyproject.toml",
+   "uv.lock"
+  ]
+ },
+ "assets": {
+  "panda_mjcf": {
+   "path": "assets/franka_emika_panda/panda.xml",
+   "sha256": "c047a49f3c770ff2393e2a74f7e0fbd9d99080a305407254f8ff53ac053cde3b"
+  }
+ },
+ "versions": {
+  "python": "3.12.13",
+  "numpy": "2.5.5",
+  "importer_mjcf": "3.13.0",
+  "isaacsim": "6.2.0.0",
+  "isaacsim-kernel": "6.2.0.0"
+ },
+ "platform": "Windows-11-10.0.26300-SP0",
+ "simulator_settings": {
+  "physics_dt": 0.002,
+  "device": "cpu",
+  "solver": "TGS",
+  "articulation_solver_iterations": {
+   "authored": {
+    "position": 32,
+    "velocity": 1,
+    "authored": true
+   },
+   "readback": {
+    "position": 32,
+    "velocity": 1
+   }
+  },
+  "articulation_self_collisions": true,
+  "substeps": 10,
+  "fixups": false,
+  "fresh_scene_per_episode": true,
+  "fixup_changes": [],
+  "material": {
+   "static": 1.0,
+   "dynamic": 1.0,
+   "restitution": 0.0,
+   "bound_to": [
+    "/World/panda",
+    "/World/floor",
+    "/World/cube"
+   ]
+  },
+  "imported_physics_materials": [
+   {
+    "prim": "/World/panda/Geometry/link0/link1/link2/link3/link4/link5/link6/link7/hand/left_finger/finger_0_1",
+    "material": "/World/panda/Physics/PhysicsMaterial",
+    "static": 1.0,
+    "dynamic": 1.0
+   },
+   {
+    "prim": "/World/panda/Geometry/link0/link1/link2/link3/link4/link5/link6/link7/hand/left_finger/Box",
+    "material": "/World/panda/Physics/PhysicsMaterial",
+    "static": 1.0,
+    "dynamic": 1.0
+   },
+   {
+    "prim": "/World/panda/Geometry/link0/link1/link2/link3/link4/link5/link6/link7/hand/left_finger/Box_1",
+    "material": "/World/panda/Physics/PhysicsMaterial",
+    "static": 1.0,
+    "dynamic": 1.0
+   },
+   {
+    "prim": "/World/panda/Geometry/link0/link1/link2/link3/link4/link5/link6/link7/hand/left_finger/Box_2",
+    "material": "/World/panda/Physics/PhysicsMaterial",
+    "static": 1.0,
+    "dynamic": 1.0
+   },
+   {
+    "prim": "/World/panda/Geometry/link0/link1/link2/link3/link4/link5/link6/link7/hand/left_finger/Box_3",
+    "material": "/World/panda/Physics/PhysicsMaterial",
+    "static": 1.0,
+    "dynamic": 1.0
+   },
+   {
+    "prim": "/World/panda/Geometry/link0/link1/link2/link3/link4/link5/link6/link7/hand/left_finger/Box_4",
+    "material": "/World/panda/Physics/PhysicsMaterial",
+    "static": 1.0,
+    "dynamic": 1.0
+   },
+   {
+    "prim": "/World/panda/Geometry/link0/link1/link2/link3/link4/link5/link6/link7/hand/right_finger/finger_0_1",
+    "material": "/World/panda/Physics/PhysicsMaterial",
+    "static": 1.0,
+    "dynamic": 1.0
+   },
+   {
+    "prim": "/World/panda/Geometry/link0/link1/link2/link3/link4/link5/link6/link7/hand/right_finger/Box",
+    "material": "/World/panda/Physics/PhysicsMaterial",
+    "static": 1.0,
+    "dynamic": 1.0
+   },
+   {
+    "prim": "/World/panda/Geometry/link0/link1/link2/link3/link4/link5/link6/link7/hand/right_finger/Box_1",
+    "material": "/World/panda/Physics/PhysicsMaterial",
+    "static": 1.0,
+    "dynamic": 1.0
+   },
+   {
+    "prim": "/World/panda/Geometry/link0/link1/link2/link3/link4/link5/link6/link7/hand/right_finger/Box_2",
+    "material": "/World/panda/Physics/PhysicsMaterial",
+    "static": 1.0,
+    "dynamic": 1.0
+   },
+   {
+    "prim": "/World/panda/Geometry/link0/link1/link2/link3/link4/link5/link6/link7/hand/right_finger/Box_3",
+    "material": "/World/panda/Physics/PhysicsMaterial",
+    "static": 1.0,
+    "dynamic": 1.0
+   },
+   {
+    "prim": "/World/panda/Geometry/link0/link1/link2/link3/link4/link5/link6/link7/hand/right_finger/Box_4",
+    "material": "/World/panda/Physics/PhysicsMaterial",
+    "static": 1.0,
+    "dynamic": 1.0
+   },
+   {
+    "prim": "/World/panda/Geometry/link0/link1/link2/link3/link4/link5/link6/link7/hand/hand_c",
+    "material": "/World/panda/Physics/PhysicsMaterial",
+    "static": 1.0,
+    "dynamic": 1.0
+   },
+   {
+    "prim": "/World/panda/Geometry/link0/link1/link2/link3/link4/link5/link6/link7/link7_c",
+    "material": "/World/panda/Physics/PhysicsMaterial",
+    "static": 1.0,
+    "dynamic": 1.0
+   },
+   {
+    "prim": "/World/panda/Geometry/link0/link1/link2/link3/link4/link5/link6/link6_c",
+    "material": "/World/panda/Physics/PhysicsMaterial",
+    "static": 1.0,
+    "dynamic": 1.0
+   },
+   {
+    "prim": "/World/panda/Geometry/link0/link1/link2/link3/link4/link5/link5_c0",
+    "material": "/World/panda/Physics/PhysicsMaterial",
+    "static": 1.0,
+    "dynamic": 1.0
+   },
+   {
+    "prim": "/World/panda/Geometry/link0/link1/link2/link3/link4/link5/link5_c1",
+    "material": "/World/panda/Physics/PhysicsMaterial",
+    "static": 1.0,
+    "dynamic": 1.0
+   },
+   {
+    "prim": "/World/panda/Geometry/link0/link1/link2/link3/link4/link5/link5_c2",
+    "material": "/World/panda/Physics/PhysicsMaterial",
+    "static": 1.0,
+    "dynamic": 1.0
+   },
+   {
+    "prim": "/World/panda/Geometry/link0/link1/link2/link3/link4/link4_c",
+    "material": "/World/panda/Physics/PhysicsMaterial",
+    "static": 1.0,
+    "dynamic": 1.0
+   },
+   {
+    "prim": "/World/panda/Geometry/link0/link1/link2/link3/link3_c",
+    "material": "/World/panda/Physics/PhysicsMaterial",
+    "static": 1.0,
+    "dynamic": 1.0
+   },
+   {
+    "prim": "/World/panda/Geometry/link0/link1/link2/link2_c",
+    "material": "/World/panda/Physics/PhysicsMaterial",
+    "static": 1.0,
+    "dynamic": 1.0
+   },
+   {
+    "prim": "/World/panda/Geometry/link0/link1/link1_c",
+    "material": "/World/panda/Physics/PhysicsMaterial",
+    "static": 1.0,
+    "dynamic": 1.0
+   },
+   {
+    "prim": "/World/panda/Geometry/link0/link0_c",
+    "material": "/World/panda/Physics/PhysicsMaterial",
+    "static": 1.0,
+    "dynamic": 1.0
+   }
+  ],
+  "gravity": [
+   0.0,
+   0.0,
+   -9.81
+  ]
+ },
+ "timing": [
+  {
+   "backend_build_s": 0.42106110003078356,
+   "total_s": 1683.940055199957,
+   "planning_s": 50.71131740004057,
+   "simulation_s": 1633.2287377999164,
+   "physics_steps": 620000,
+   "physics_steps_per_s": 379.6161466244999
+  }
+ ]
+}
