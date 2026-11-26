@@ -19,7 +19,7 @@ import numpy as np
 from ..kinematics import KinematicTree, load_mjcf
 from ..manifest import build_manifest, write_json
 from ..paths import RESULTS_DIR
-from ..robot import PANDA_MJCF, TCP_BODY, TCP_OFFSET
+from ..robot import HOME_Q, PANDA_MJCF, TCP_BODY, TCP_OFFSET
 from ..spatial import rotation_angle
 
 
@@ -102,6 +102,9 @@ def isaac_fk_batch(qs: np.ndarray, body_names: tuple[str, ...]) -> dict:
     link_names = [p.rsplit("/", 1)[-1] for p in link_paths]
     idx = [link_names.index(b) for b in body_names]
     links = RigidPrim([link_paths[i] for i in idx])
+    # Wrapping new prims while the simulation runs invalidates the existing tensor views; the backend reset rebuilds
+    # the PhysX scene so every view (articulation and links) is created against the same simulation.
+    be.reset((0.30, 0.35, 0.0), HOME_Q)
     view = SimulationManager.get_physics_simulation_view()
     tcp_i = body_names.index(TCP_BODY)
     n = len(qs)

@@ -56,9 +56,13 @@ def main() -> int:
 
         traceback.print_exc()
         code = 1
-    finally:
-        sys.stdout.flush()
-        app.close()
+    sys.stdout.flush()
+    sys.stderr.flush()
+    if code != 0:
+        # SimulationApp.close() ends the process with status 0, which would hide the failure from callers.
+        print(f"XSIM_ENTRY_FAILED code={code}", flush=True)
+        os._exit(code)
+    app.close()
     return code
 
 
