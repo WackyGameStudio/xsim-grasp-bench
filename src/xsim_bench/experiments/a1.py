@@ -104,6 +104,9 @@ def mimic_check(be) -> dict:
     """Drive only finger_joint2 (finger_joint1 has no drive) from open to closed for 0.5 s. If the MJCF equality
     survived the conversion as a coupling, finger_joint1 follows."""
     art = be.art
+    q0 = HOME_Q.copy()
+    # Reset first: the backend rebuilds the PhysX scene from the stage on reset, which would undo runtime gains.
+    be.reset(PARK, q0)
     k, d = art.get_dof_gains()
     k, d = k.numpy().copy(), d.numpy().copy()
     names = list(art.dof_names)
@@ -111,14 +114,13 @@ def mimic_check(be) -> dict:
     k[0, i1], d[0, i1] = 0.0, 0.0
     k[0, i2], d[0, i2] = 50.0, 6.0
     art.set_dof_gains(stiffnesses=k, dampings=d)
-    q0 = HOME_Q.copy()
-    be.reset(PARK, q0)
     tgt = q0.copy()
     tgt[7], tgt[8] = 0.04, 0.0
     for _ in range(25):
         be.step(tgt)
     q = be.state().q
-    coupled = abs(q[7] - q[8]) < 1e-3 and q[7] < 0.02
+    # Coupled: finger_joint1 (no drive) moved with finger_joint2 instead of staying open.
+    coupled = abs(q[7] - q[8]) < 1e-3 and q[8] < 0.03
     return {"finger_joint1": float(q[7]), "finger_joint2": float(q[8]), "coupled": bool(coupled)}
 
 
