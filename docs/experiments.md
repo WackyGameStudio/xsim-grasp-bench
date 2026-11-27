@@ -120,9 +120,15 @@
   - 원인은 이 실험만으로는 특정하지 않는다.
 - 성공 판정의 TCP 기준점(flange + 103.4 mm)은 손가락 패드 중심보다 0.5 mm 아래에 있다. TCP를 0.1029 m로 바꾸면 MuJoCo 성공이 194 → 193으로 바뀐다(중심 기준 20 mm 근처 1건). 두 시뮬레이터에 똑같이 적용되므로 비교의 공정성은 바뀌지 않는다.
 
-![GIF](media/x1_pair_111.gif)
+![GIF](media/x1_pair_111_grip.gif)
 
-위 GIF는 자세 #111이다(MuJoCo: slipped, Isaac: 성공). 두 패널 모두 MuJoCo 렌더러로 그렸고, 각 시뮬레이터가 기록한 관절각과 큐브 자세만 다르다.
+위 GIF는 자세 #111이다(MuJoCo: slipped, Isaac: 성공). 두 패널 모두 MuJoCo 렌더러로 그렸고, 각 시뮬레이터가 기록한 관절각과 큐브 자세만 다르다. 카메라는 손가락이 닫히는 축 방향에 두었다. 그래서 들어 올리는 동안 큐브가 패드 축을 중심으로 도는 모습(MuJoCo 103°, Isaac 0.4°)이 화면 안에서 보인다.
+
+```powershell
+uv run python tools/render_traj.py results/traj/20261126/mujoco/traj_111.npz results/traj/20261126/isaac/traj_111.npz `
+    --labels "MuJoCo 3.12" "Isaac Sim 6.2 (PhysX)" --view grip-axis --elevation -10 --distance 0.6 --lookat-z 0.11 `
+    --size 320 240 --colors 64 --stride 3 --hold-frames 20 --out docs/media/x1_pair_111_grip.gif
+```
 
 ## X1 ablation — 보정 없이 돌렸다면
 

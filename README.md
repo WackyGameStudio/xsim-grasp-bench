@@ -18,7 +18,7 @@
 | 보정하지 않았다면 (ablation) | importer 출력을 그대로 쓰면 그리퍼가 움직이지 않아 **0/200**이다. 팔은 57배 딱딱해서 추종 오차가 MuJoCo의 1/3로 "더 정확해" 보인다. 검사 없이 비교했다면 두 가지 모두 잘못된 결론이 된다 | [X1 ablation](docs/experiments.md#x1-ablation--보정-없이-돌렸다면) |
 | 재현되는가 (R1) | 같은 seed로 반복하면 MuJoCo는 궤적 해시가 일치한다. Isaac도 일치한다. 처음에는 같은 자세라도 앞 에피소드에 따라 궤적이 달라졌는데, 에피소드마다 PhysX 장면을 새로 만들도록 고쳤다. 기기를 바꾸면 비트가 바뀐다. 같은 OS 안에서는 CPU가 아니라 OpenBLAS와 NumPy가 고르는 SIMD 커널이 비트를 정한다. 커널을 강제로 맞추면 다른 CPU의 결과가 비트 단위로 재현된다. OS가 다르면 같은 명령 계획을 재생해도 비트가 다르다(MuJoCo Linux·Windows 빌드 차이). 그래도 판정은 항상 같고 지표 차이는 1e-11 이하다. CI가 push마다 이 비교를 허용오차로 판정한다 | [R1](docs/experiments.md#r1--결정론) |
 
-![paired episode 111](docs/media/x1_pair_111.gif)
+![paired episode 111](docs/media/x1_pair_111_grip.gif)
 
 자세 #111: 같은 명령을 받은 두 시뮬레이터의 궤적을 같은 렌더러(MuJoCo)로 그렸다. MuJoCo(왼쪽)에서는 큐브가 손 안에서 돌아가 실패(slipped)했고, Isaac(오른쪽)에서는 반듯하게 잡혔다.
 
