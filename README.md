@@ -1,8 +1,11 @@
 # Cross-Sim Grasp Bench
 
 [![ci](https://github.com/WackyGameStudio/xsim-grasp-bench/actions/workflows/ci.yml/badge.svg)](https://github.com/WackyGameStudio/xsim-grasp-bench/actions/workflows/ci.yml)
+[![license: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
 > Same robot asset, same controller, same timestep — MuJoCo vs Isaac Sim (PhysX), measured headless over hundreds of paired trials
+
+한국어 | [English](README.en.md)
 
 공개 로봇팔(MuJoCo Menagerie Franka Panda)의 파지 작업을 MuJoCo와 Isaac Sim에서 반복하는 검증 벤치입니다. 두 시뮬레이터에 **같은 자산, 같은 열린 루프 명령, 같은 시간 간격**을 넣고, 어디서 다른 판정을 내리는지 수치로 보여 줍니다. 그 과정에서 MJCF → USD 변환기의 단위 오류를 찾아 보정했고, 보정 전후 차이를 측정했습니다.
 
@@ -22,7 +25,15 @@
 
 자세 #111: 같은 명령을 받은 두 시뮬레이터의 궤적을 같은 렌더러(MuJoCo)로 그렸다. MuJoCo(왼쪽)에서는 큐브가 손 안에서 돌아가 실패(slipped)했고, Isaac(오른쪽)에서는 반듯하게 잡혔다.
 
+![live runs, each with its own renderer](docs/media/x1_live_111.gif)
+
+같은 자세를 각 시뮬레이터가 직접 실행하며 자기 렌더러로 그린 화면이다. 오른쪽은 Isaac Sim이 PhysX로 에피소드를 돌리는 동안 RTX 렌더러로 캡처했고, 렌더링하며 돌린 에피소드의 궤적 해시가 X1 기록과 같다([render.json](results/render/20261127/isaac_111/render.json)).
+
+**데모 영상 (57 s)**: [docs/media/xsim_grasp_bench_demo.mp4](docs/media/xsim_grasp_bench_demo.mp4) — 두 시뮬레이터 실행 화면, 손 안 회전, 변환 검사(A1), 보정 없이 돌린 Isaac(그리퍼가 닫히지 않음), X1·X2 결과, 결정론
+
 ![X1 paired comparison](results/x1/20261126/compare_mujoco_isaac/compare.png)
+
+![A1 conversion audit](results/a1/20261126/a1_audit.png)
 
 ## 설계
 
@@ -61,6 +72,7 @@ $env:OMNI_KIT_ACCEPT_EULA = "YES"
 <isaac-python> tools/isaac_entry.py convert          # MJCF -> USD (assets/usd/, git 제외)
 <isaac-python> tools/isaac_entry.py a1
 <isaac-python> tools/isaac_entry.py x1 --backend isaac --n 200 --seed 0
+<isaac-python> tools/isaac_entry.py render --index 111 --out results/logs/render_111   # RTX 프레임 + 궤적 해시 대조
 ```
 
 ```powershell
@@ -77,11 +89,11 @@ src/xsim_bench/
   control/      열린 루프 파지 계획                          (numpy)
   episode.py    에피소드 실행, 시뮬레이터 무관 지표          (numpy)
   backends/     MuJoCo, Isaac Sim (같은 인터페이스)
-  isaac/        MJCF→USD 변환, 보정(fixups), PhysX 장면
-  experiments/  K1, K2, A1, X1(+R1), X2, compare
-tools/          isaac_entry.py (Isaac Python 진입점), render_traj.py (GIF), ci_cross_os.py (기기 간 비교), spike_gc0/
-results/        실험별 manifest.json, summary.json, episodes.jsonl, 그림
-docs/           design.md, experiments.md, mjcf_import_spike.md
+  isaac/        MJCF→USD 변환, 보정(fixups), PhysX 장면, RTX 렌더(render.py)
+  experiments/  K1, K2, A1(+a1_plot), X1(+R1), X2, compare
+tools/          isaac_entry.py (Isaac Python 진입점), render_traj.py (MuJoCo 렌더러 GIF·프레임), ci_cross_os.py (기기 간 비교), spike_gc0/
+results/        실험별 manifest.json, summary.json, episodes.jsonl, 그림, render/ (렌더링 실행의 해시 대조)
+docs/           design.md, experiments.md, mjcf_import_spike.md, media/ (GIF, 데모 영상)
 ```
 
 ## 버전
@@ -104,4 +116,5 @@ docs/           design.md, experiments.md, mjcf_import_spike.md
 
 ## 라이선스
 
+- 코드·문서·결과: MIT ([LICENSE](LICENSE))
 - `assets/franka_emika_panda/`: Apache License 2.0 (MuJoCo Menagerie, [SOURCE.md](assets/franka_emika_panda/SOURCE.md))

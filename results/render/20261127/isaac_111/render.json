@@ -1,0 +1,32 @@
+{
+ "index": 111,
+ "fixups": true,
+ "success": true,
+ "failure": null,
+ "traj_sha256": "e8ca72615486095351ed0895076be78dc27740e72ac13b18b0f83a55ba32afd7",
+ "expected_traj_sha256": "e8ca72615486095351ed0895076be78dc27740e72ac13b18b0f83a55ba32afd7",
+ "expected_from": "results/x1/20261126/isaac/episodes.jsonl",
+ "same_trajectory_as_recorded_run": true,
+ "frames": 104,
+ "control_steps_per_frame": 3,
+ "size": [
+  960,
+  720
+ ],
+ "camera": {
+  "eye": [
+   -0.24950401891733892,
+   -1.2603695426508918,
+   0.7557189011114812
+  ],
+  "lookat": [
+   0.17860198010070238,
+   -0.08415797721576096,
+   0.25
+  ],
+  "fovy_deg": 45.0
+ },
+ "renderer": "Isaac Sim RTX (Replicator rgb annotator, delta_time=0)",
+ "rt_subframes": 4,
+ "wall_s": 45.3
+}

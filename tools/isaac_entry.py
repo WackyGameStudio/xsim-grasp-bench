@@ -7,6 +7,7 @@ Usage (PowerShell):
     <isaac python> tools/isaac_entry.py k1 --n 1000 --seed 0
     <isaac python> tools/isaac_entry.py x1 --backend isaac --n 200 --seed 0
     <isaac python> tools/isaac_entry.py x2 --backend isaac
+    <isaac python> tools/isaac_entry.py render --index 111 --out docs/media/isaac_111   (RTX frames of a live episode)
 
 The core package is numpy-only, so it is imported from src/ without installing it into the Isaac venv.
 """
@@ -18,7 +19,7 @@ import sys
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[1]
-COMMANDS = ("convert", "a1", "k1", "x1", "x2")
+COMMANDS = ("convert", "a1", "k1", "x1", "x2", "render")
 
 
 def main() -> int:
@@ -46,6 +47,8 @@ def main() -> int:
             from xsim_bench.experiments.k1 import main_isaac as run
         elif command == "x2":
             from xsim_bench.experiments.x2 import main as run
+        elif command == "render":
+            from xsim_bench.isaac.render import main as run
         else:
             from xsim_bench.experiments.x1 import main as run
         run(args)

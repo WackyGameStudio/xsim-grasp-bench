@@ -62,6 +62,10 @@
 
 **결과: match 50, fixed 40, mismatch 0** ([전체 표](../results/a1/20261126/a1_table.md)).
 
+![A1 audit](../results/a1/20261126/a1_audit.png)
+
+왼쪽: PhysX에서 다시 읽은 팔 drive 강성(로그 축). 변환 직후 값이 모든 관절에서 정확히 180/π배다. 가운데·오른쪽: 관절별 오차. 변환 직후의 Isaac은 팔이 57배 딱딱해 중력 처짐과 계단 응답 오차가 MuJoCo의 약 1/10이고, 보정 후에는 관절별로 MuJoCo와 겹친다. 그림은 `uv run python -m xsim_bench.experiments.a1_plot --tag 20261126`로 summary.json에서 다시 만든다.
+
 | 항목 | MJCF | 변환 직후 PhysX | 보정 후 PhysX |
 | :--- | ---: | ---: | ---: |
 | 질량·주관성·COM (11 링크), 관절 한계 (9), 팔 토크 한계 | | 일치 | 일치 |
@@ -130,6 +134,16 @@ uv run python tools/render_traj.py results/traj/20261126/mujoco/traj_111.npz res
     --size 320 240 --colors 64 --stride 3 --hold-frames 20 --out docs/media/x1_pair_111_grip.gif
 ```
 
+![live runs, each with its own renderer](media/x1_live_111.gif)
+
+같은 자세 #111을 각 시뮬레이터가 **직접 실행하며** 자기 렌더러로 그린 화면이다. 왼쪽은 MuJoCo 궤적을 MuJoCo 렌더러로, 오른쪽은 Isaac Sim이 PhysX로 에피소드를 실행하는 동안 RTX 렌더러로 캡처한 프레임이다(`src/xsim_bench/isaac/render.py`). 오른쪽 프레임은 Replicator를 `delta_time=0`으로 호출해 시간을 진행하지 않고 그리므로, 렌더링이 물리를 바꾸지 않는다. 실제로 렌더링하며 돌린 에피소드의 궤적 해시가 X1 기록과 같다([render.json](../results/render/20261127/isaac_111/render.json): `same_trajectory_as_recorded_run: true`). 두 카메라는 같은 방위각·고도·거리·세로 화각(MuJoCo free camera 규약)을 쓴다.
+
+```powershell
+<isaac-python> tools/isaac_entry.py render --index 111 --out results/logs/render_111 --azimuth 70 --elevation -22 --distance 1.35 --lookat-z 0.25
+uv run python tools/render_traj.py results/traj/20261126/mujoco/traj_111.npz --lookat-mid --lookat-z 0.25 --distance 1.35 `
+    --elevation -22 --azimuth 70 --size 960 720 --no-text --frames results/logs/mjr_mujoco
+```
+
 ## X1 ablation — 보정 없이 돌렸다면
 
 같은 200개 자세를 importer 출력 그대로(fixups 끔) Isaac에서 돌렸다.
@@ -143,6 +157,10 @@ uv run python tools/render_traj.py results/traj/20261126/mujoco/traj_111.npz res
 그리퍼 servo가 변환되지 않아 손가락이 열린 채로 남는다. 동시에 팔은 강성이 57배라 MuJoCo보다 추종 오차가 3배 작게 나온다. 변환 결과를 검사하지 않고 비교했다면 이렇게 됐을 것이다.
 - 그리퍼 문제는 "Isaac에서 파지가 안 된다"는 엉뚱한 결론으로 이어진다.
 - 그리퍼만 고쳤다면 "Isaac 팔이 훨씬 정확하다"는 잘못된 결론이 남는다.
+
+![MuJoCo, Isaac after fix-ups, Isaac as converted](media/x1_nofix_111.gif)
+
+자세 #111, 세 궤적 모두 MuJoCo 렌더러로 그렸다. 오른쪽(보정 없음)은 손가락이 닫히지 않아 큐브가 바닥에 남는다. 보정 없음 궤적은 Isaac에서 렌더링하며 다시 실행해 얻었고, 궤적 해시가 ablation 기록과 같다([render.json](../results/render/20261127/isaac_111_nofix/render.json)). 같은 장면의 Isaac RTX 화면은 [데모 영상](media/xsim_grasp_bench_demo.mp4)에 있다.
 
 ## X2 — 어디서 갈라지나 (마찰 × 질량)
 
