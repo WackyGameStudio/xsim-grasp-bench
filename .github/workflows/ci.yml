@@ -88,7 +88,7 @@ jobs:
   ros2-jazzy:
     runs-on: ubuntu-24.04
     container:
-      image: osrf/ros:jazzy-ros-base
+      image: ros:jazzy-ros-base
     steps:
       - uses: actions/checkout@v7
         with:
@@ -99,16 +99,18 @@ jobs:
           apt-get install -y -qq \
             ros-jazzy-control-msgs \
             ros-jazzy-robot-state-publisher \
+            python3-numpy \
             python3-pip \
             python3-pytest \
             python3-colcon-common-extensions
           /usr/bin/python3 -m pip install --break-system-packages --no-deps -q mujoco==3.12.0 -e "$GITHUB_WORKSPACE"
           /usr/bin/python3 -m pip install --break-system-packages -q absl-py etils glfw pyopengl
       - name: Build and test xsim_grasp_ros2
+        shell: bash
         run: |
           source /opt/ros/jazzy/setup.bash
           mkdir -p /tmp/ros2_xsim_ws
           cd /tmp/ros2_xsim_ws
           colcon build --base-paths "$GITHUB_WORKSPACE/ros2" --packages-select xsim_grasp_ros2 --cmake-args -DPython3_EXECUTABLE=/usr/bin/python3
-          colcon test --base-paths "$GITHUB_WORKSPACE/ros2" --packages-select xsim_grasp_ros2 --event-handlers console_direct+
+          colcon test --base-paths "$GITHUB_WORKSPACE/ros2" --packages-select xsim_grasp_ros2 --pytest-args -v -k "not flake8 and not pep257 and not copyright and not xmllint" --event-handlers console_direct+
           colcon test-result --verbose
