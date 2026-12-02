@@ -22,15 +22,30 @@ jobs:
       - name: Install headless GL (Linux)
         if: runner.os == 'Linux'
         run: sudo apt-get update -qq && sudo apt-get install -y -qq libosmesa6
+      - name: Install headless GL (Windows Mesa3D)
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          Invoke-WebRequest -Uri "https://github.com/pal1000/mesa-dist-win/releases/download/26.3.1/mesa3d-26.3.1-release-msvc.7z" -OutFile mesa3d.7z
+          7z x mesa3d.7z -omesa3d -y | Out-Null
+          $dirs = uv run python -c "import sys, pathlib; print('\n'.join({str(pathlib.Path(p).parent) for p in [sys.executable, getattr(sys, '_base_executable', sys.executable)]} | {sys.base_prefix}))"
+          foreach ($d in $dirs) {
+            if (Test-Path $d) {
+              Copy-Item "mesa3d\x64\*.dll" -Destination $d -Force
+            }
+          }
+          Remove-Item -Recurse -Force mesa3d, mesa3d.7z
       - name: Unit tests
         env:
           MUJOCO_GL: ${{ runner.os == 'Linux' && 'osmesa' || '' }}
+          GALLIUM_DRIVER: ${{ runner.os == 'Windows' && 'llvmpipe' || '' }}
         run: uv run pytest -q
       - name: K1 (NumPy FK vs MuJoCo)
         run: uv run python -m xsim_bench.experiments.k1 --n 200 --seed 0 --tag ci
       - name: V1 (MuJoCo camera & depth unprojection parity)
         env:
           MUJOCO_GL: ${{ runner.os == 'Linux' && 'osmesa' || '' }}
+          GALLIUM_DRIVER: ${{ runner.os == 'Windows' && 'llvmpipe' || '' }}
         run: uv run python -m xsim_bench.experiments.v1 --backend mujoco --n 10 --seed 0 --tag ci
       - name: R1 (MuJoCo determinism, 20 episodes x 2)
         run: uv run python -m xsim_bench.experiments.x1 --backend mujoco --n 20 --seed 0 --repeat 2 --tag ci
