@@ -1,0 +1,99 @@
+<?xml version="1.0"?>
+<robot name="panda">
+  <link name="link0"/>
+
+  <link name="link1"/>
+  <joint name="joint1" type="revolute">
+    <parent link="link0"/>
+    <child link="link1"/>
+    <origin xyz="0.0 0.0 0.333" rpy="0.0 0.0 0.0"/>
+    <axis xyz="0 0 1"/>
+    <limit lower="-2.8973" upper="2.8973" effort="87.0" velocity="2.175"/>
+  </joint>
+
+  <link name="link2"/>
+  <joint name="joint2" type="revolute">
+    <parent link="link1"/>
+    <child link="link2"/>
+    <origin xyz="0.0 0.0 0.0" rpy="-1.5707963268 0.0 0.0"/>
+    <axis xyz="0 0 1"/>
+    <limit lower="-1.7628" upper="1.7628" effort="87.0" velocity="2.175"/>
+  </joint>
+
+  <link name="link3"/>
+  <joint name="joint3" type="revolute">
+    <parent link="link2"/>
+    <child link="link3"/>
+    <origin xyz="0.0 -0.316 0.0" rpy="1.5707963268 0.0 0.0"/>
+    <axis xyz="0 0 1"/>
+    <limit lower="-2.8973" upper="2.8973" effort="87.0" velocity="2.175"/>
+  </joint>
+
+  <link name="link4"/>
+  <joint name="joint4" type="revolute">
+    <parent link="link3"/>
+    <child link="link4"/>
+    <origin xyz="0.0825 0.0 0.0" rpy="1.5707963268 0.0 0.0"/>
+    <axis xyz="0 0 1"/>
+    <limit lower="-3.0718" upper="-0.0698" effort="87.0" velocity="2.175"/>
+  </joint>
+
+  <link name="link5"/>
+  <joint name="joint5" type="revolute">
+    <parent link="link4"/>
+    <child link="link5"/>
+    <origin xyz="-0.0825 0.384 0.0" rpy="-1.5707963268 0.0 0.0"/>
+    <axis xyz="0 0 1"/>
+    <limit lower="-2.8973" upper="2.8973" effort="12.0" velocity="2.61"/>
+  </joint>
+
+  <link name="link6"/>
+  <joint name="joint6" type="revolute">
+    <parent link="link5"/>
+    <child link="link6"/>
+    <origin xyz="0.0 0.0 0.0" rpy="1.5707963268 0.0 0.0"/>
+    <axis xyz="0 0 1"/>
+    <limit lower="-0.0175" upper="3.7525" effort="12.0" velocity="2.61"/>
+  </joint>
+
+  <link name="link7"/>
+  <joint name="joint7" type="revolute">
+    <parent link="link6"/>
+    <child link="link7"/>
+    <origin xyz="0.088 0.0 0.0" rpy="1.5707963268 0.0 0.0"/>
+    <axis xyz="0 0 1"/>
+    <limit lower="-2.8973" upper="2.8973" effort="12.0" velocity="2.61"/>
+  </joint>
+
+  <link name="hand"/>
+  <joint name="hand_joint" type="fixed">
+    <parent link="link7"/>
+    <child link="hand"/>
+    <origin xyz="0.0 0.0 0.107" rpy="0.0 0.0 -0.7853981285"/>
+  </joint>
+
+  <link name="tcp"/>
+  <joint name="tcp_joint" type="fixed">
+    <parent link="hand"/>
+    <child link="tcp"/>
+    <origin xyz="0.0 0.0 0.1034" rpy="0.0 0.0 0.0"/>
+  </joint>
+
+  <link name="left_finger"/>
+  <joint name="finger_joint1" type="prismatic">
+    <parent link="hand"/>
+    <child link="left_finger"/>
+    <origin xyz="0.0 0.0 0.0584" rpy="0.0 0.0 0.0"/>
+    <axis xyz="0 1 0"/>
+    <limit lower="0.0" upper="0.04" effort="100.0" velocity="0.2"/>
+  </joint>
+
+  <link name="right_finger"/>
+  <joint name="finger_joint2" type="prismatic">
+    <parent link="hand"/>
+    <child link="right_finger"/>
+    <origin xyz="0.0 0.0 0.0584" rpy="0.0 0.0 3.1415926536"/>
+    <axis xyz="0 1 0"/>
+    <limit lower="0.0" upper="0.04" effort="100.0" velocity="0.2"/>
+  </joint>
+</robot>

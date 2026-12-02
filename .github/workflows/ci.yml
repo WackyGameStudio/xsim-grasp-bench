@@ -84,3 +84,31 @@ jobs:
           path: r1
       - name: Compare run digests
         run: python3 tools/ci_cross_os.py r1 results/r1/20261126/mujoco/summary.json >> "$GITHUB_STEP_SUMMARY"
+
+  ros2-jazzy:
+    runs-on: ubuntu-24.04
+    container:
+      image: osrf/ros:jazzy-ros-base
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          lfs: true
+      - name: Install ROS 2 and Python dependencies
+        run: |
+          apt-get update -qq
+          apt-get install -y -qq \
+            ros-jazzy-control-msgs \
+            ros-jazzy-robot-state-publisher \
+            python3-pip \
+            python3-pytest \
+            python3-colcon-common-extensions
+          /usr/bin/python3 -m pip install --break-system-packages --no-deps -q mujoco==3.12.0 -e "$GITHUB_WORKSPACE"
+          /usr/bin/python3 -m pip install --break-system-packages -q absl-py etils glfw pyopengl
+      - name: Build and test xsim_grasp_ros2
+        run: |
+          source /opt/ros/jazzy/setup.bash
+          mkdir -p /tmp/ros2_xsim_ws
+          cd /tmp/ros2_xsim_ws
+          colcon build --base-paths "$GITHUB_WORKSPACE/ros2" --packages-select xsim_grasp_ros2 --cmake-args -DPython3_EXECUTABLE=/usr/bin/python3
+          colcon test --base-paths "$GITHUB_WORKSPACE/ros2" --packages-select xsim_grasp_ros2 --event-handlers console_direct+
+          colcon test-result --verbose

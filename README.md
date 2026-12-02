@@ -53,6 +53,12 @@ common Python (numpy only): MJCF reader · FK/Jacobian · DLS IK · open-loop pi
 
 자세한 대응표(구동 모델, 마찰 결합 규칙 등)는 [docs/design.md](docs/design.md)에 있다.
 
+### v1.1 확장 (Omniverse Kit Extension · ROS 2 Jazzy)
+
+- **Omniverse Kit Extension (`xsim.grasp.auditor`)** ([docs/kit_extension.md](docs/kit_extension.md)): A1의 MJCF→USD 감사·보정 로직을 `omni.ext.IExt` + `omni.ui.Window` 확장(`exts/xsim.grasp.auditor/`)으로 패키징해 Isaac Sim 6.2 스테이지에서 직접 검증했다(9개 관절 36개 항목 중 보정 전 불일치 29건 → 보정 후 0건, [audit_ext_verify.json](results/ext/audit_ext_verify.json)).
+- **ROS 2 Jazzy 연동 (`xsim_grasp_ros2`)** ([docs/ros2.md](docs/ros2.md)): `panda.xml`과 `1e-6 m` 이내로 일치하는 URDF + `robot_state_publisher`, `/joint_states`, `FollowJointTrajectory` Action 서버/클라이언트(`ros2/xsim_grasp_ros2/`)를 구축해 Ubuntu 24.04 `ros2-jazzy` CI 및 `ros2 bag`으로 검증했다.
+- **설계 기록**: [docs/adr.md](docs/adr.md)
+
 ## 실행
 
 ```powershell

@@ -1,0 +1,15 @@
+[package]
+version = "0.1.0"
+authors = ["Park Geunyeong"]
+title = "XSim USD Physics Auditor"
+description = "Audits MJCF-to-USD articulation drive gains, armatures, and gripper drives against MJCF source values and applies non-hardcoded PhysX fixups."
+repository = "https://github.com/WackyGameStudio/xsim-grasp-bench"
+keywords = ["robotics", "usd", "physx", "mjcf", "isaac-sim", "audit"]
+category = "Simulation"
+
+[dependencies]
+"omni.usd" = {}
+"omni.ui" = {}
+
+[[python.module]]
+name = "xsim.grasp.auditor"

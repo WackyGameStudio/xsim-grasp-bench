@@ -63,6 +63,12 @@ common Python (numpy only): MJCF reader · FK/Jacobian · DLS IK · open-loop pi
 
 The full correspondence table (drive model, friction combine rules, …) is in [docs/design.md](docs/design.md).
 
+### v1.1 Extensions (Omniverse Kit Extension · ROS 2 Jazzy)
+
+- **Omniverse Kit Extension (`xsim.grasp.auditor`)** ([docs/kit_extension.md](docs/kit_extension.md)): Packages the A1 MJCF-to-USD audit & fixup logic into an `omni.ext.IExt` + `omni.ui.Window` extension (`exts/xsim.grasp.auditor/`), verified headless against Isaac Sim 6.2 (36 audited drive/armature fields across 9 joints: 29 mismatches before fixups → 0 after, [audit_ext_verify.json](results/ext/audit_ext_verify.json)).
+- **ROS 2 Jazzy Package (`xsim_grasp_ros2`)** ([docs/ros2.md](docs/ros2.md)): Kinematic URDF matching `panda.xml` within `1e-6 m`, `robot_state_publisher`, `/joint_states`, and a `FollowJointTrajectory` action server/client (`ros2/xsim_grasp_ros2/`) verified in `osrf/ros:jazzy-ros-base` CI and `ros2 bag`.
+- **Architecture Decision Records**: [docs/adr.md](docs/adr.md)
+
 ## Run
 
 ```powershell
