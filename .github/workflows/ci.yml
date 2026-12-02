@@ -13,6 +13,8 @@ jobs:
         os: [ubuntu-latest, windows-latest]
     runs-on: ${{ matrix.os }}
     steps:
+      - name: Install git-lfs
+        run: apt-get update -qq && apt-get install -y -qq git-lfs
       - uses: actions/checkout@v7
         with:
           lfs: true
@@ -90,6 +92,8 @@ jobs:
     container:
       image: ros:jazzy-ros-base
     steps:
+      - name: Install git-lfs
+        run: apt-get update -qq && apt-get install -y -qq git-lfs
       - uses: actions/checkout@v7
         with:
           lfs: true
