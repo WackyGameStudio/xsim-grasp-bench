@@ -20,6 +20,7 @@ ensure_xsim_bench_on_path()
 
 from xsim_bench.isaac.fixups import DriveSpec, apply_fixups, expected_drives  # noqa: E402
 from xsim_bench.kinematics.mjcf import MjcfModel, load_mjcf  # noqa: E402
+from xsim_bench.perception.camera import DEFAULT_CAMERA, CameraSpec  # noqa: E402
 
 
 @dataclass(frozen=True)
@@ -143,4 +144,154 @@ def apply_stage_fixups(stage: Any, robot_root: str, mjcf_path: Path | str) -> di
         "before": before.to_dict(),
         "changes_count": len(changes),
         "after": after.to_dict(),
+    }
+
+
+def compare_camera_params(spec: CameraSpec, observed: dict[str, float | None], prim_path: str = "/World/Camera") -> list[AuditRow]:
+    """Compare authored USD camera intrinsics & clipping range against ``CameraSpec``."""
+    checks = (
+        ("focalLength_mm", spec.usd_focal_length_mm(), observed.get("focalLength")),
+        ("horizontalAperture_mm", spec.horizontal_aperture_mm, observed.get("horizontalAperture")),
+        ("clippingRange_near_m", 0.05, observed.get("clippingNear")),
+    )
+    return [
+        AuditRow(
+            joint=prim_path,
+            kind="camera",
+            field=field,
+            expected=float(exp),
+            actual=None if act is None else float(act),
+            status=_close(exp, act, rel_tol=1e-3),
+        )
+        for field, exp, act in checks
+    ]
+
+
+def compare_collision_material(
+    prim_path: str,
+    has_collision: bool,
+    observed_mat: dict[str, float | None],
+    expected_friction: float = 1.0,
+) -> list[AuditRow]:
+    """Check CollisionAPI presence and bound UsdPhysics.MaterialAPI friction/restitution."""
+    rows = [
+        AuditRow(
+            joint=prim_path,
+            kind="collision",
+            field="hasCollisionAPI",
+            expected=1.0,
+            actual=1.0 if has_collision else 0.0,
+            status="match" if has_collision else "missing",
+        ),
+        AuditRow(
+            joint=prim_path,
+            kind="material",
+            field="staticFriction",
+            expected=float(expected_friction),
+            actual=observed_mat.get("staticFriction"),
+            status=_close(expected_friction, observed_mat.get("staticFriction"), rel_tol=1e-3),
+        ),
+        AuditRow(
+            joint=prim_path,
+            kind="material",
+            field="dynamicFriction",
+            expected=float(expected_friction),
+            actual=observed_mat.get("dynamicFriction"),
+            status=_close(expected_friction, observed_mat.get("dynamicFriction"), rel_tol=1e-3),
+        ),
+        AuditRow(
+            joint=prim_path,
+            kind="material",
+            field="restitution",
+            expected=0.0,
+            actual=observed_mat.get("restitution"),
+            status=_close(0.0, observed_mat.get("restitution"), rel_tol=1e-3),
+        ),
+    ]
+    return rows
+
+
+def audit_cameras(stage: Any, expected_cameras: dict[str, CameraSpec] | None = None) -> list[AuditRow]:
+    """Audit UsdGeom.Camera prims against expected CameraSpec intrinsics and near clipping."""
+    from pxr import UsdGeom
+
+    targets = expected_cameras or {"/Replicator/Camera_Xform/Camera": DEFAULT_CAMERA}
+    rows: list[AuditRow] = []
+    for path, spec in targets.items():
+        prim = stage.GetPrimAtPath(path)
+        if not prim or not prim.IsValid() or not prim.IsA(UsdGeom.Camera):
+            rows.extend(compare_camera_params(spec, {}, prim_path=path))
+            continue
+        cam = UsdGeom.Camera(prim)
+        clip = cam.GetClippingRangeAttr().Get()
+        obs = {
+            "focalLength": cam.GetFocalLengthAttr().Get(),
+            "horizontalAperture": cam.GetHorizontalApertureAttr().Get(),
+            "clippingNear": float(clip[0]) if clip is not None else None,
+        }
+        rows.extend(compare_camera_params(spec, obs, prim_path=path))
+    return rows
+
+
+def audit_collisions(stage: Any, prim_paths: list[str], expected_friction: float = 1.0) -> list[AuditRow]:
+    """Audit CollisionAPI + bound UsdPhysics.MaterialAPI on target scene prims."""
+    from pxr import UsdPhysics, UsdShade
+
+    rows: list[AuditRow] = []
+    for path in prim_paths:
+        prim = stage.GetPrimAtPath(path)
+        if not prim or not prim.IsValid():
+            rows.extend(compare_collision_material(path, False, {}, expected_friction))
+            continue
+        has_col = prim.HasAPI(UsdPhysics.CollisionAPI)
+        mat_obs: dict[str, float | None] = {}
+        if prim.HasAPI(UsdShade.MaterialBindingAPI):
+            mat, _ = UsdShade.MaterialBindingAPI(prim).ComputeBoundMaterial("physics")
+            if mat and mat.GetPrim().HasAPI(UsdPhysics.MaterialAPI):
+                api = UsdPhysics.MaterialAPI(mat.GetPrim())
+                mat_obs = {
+                    "staticFriction": api.GetStaticFrictionAttr().Get(),
+                    "dynamicFriction": api.GetDynamicFrictionAttr().Get(),
+                    "restitution": api.GetRestitutionAttr().Get(),
+                }
+        rows.extend(compare_collision_material(path, has_col, mat_obs, expected_friction))
+    return rows
+
+
+def audit_full_stage(
+    stage: Any,
+    robot_root: str,
+    model: MjcfModel,
+    expected_cameras: dict[str, CameraSpec] | None = None,
+    collision_roots: list[str] | None = None,
+    expected_friction: float = 1.0,
+) -> dict[str, Any]:
+    """Combined v2 stage audit covering articulation drives, cameras, and collisions/materials."""
+    joints = audit_stage(stage, robot_root, model)
+    cam_rows = audit_cameras(stage, expected_cameras)
+    col_rows = audit_collisions(stage, collision_roots or ["/World/floor", "/World/cube"], expected_friction)
+    all_rows = list(joints.rows) + cam_rows + col_rows
+    matches = sum(1 for r in all_rows if r.status == "match")
+    mismatches = sum(1 for r in all_rows if r.status != "match")
+    return {
+        "schema": "xsim-auditor/v2",
+        "robot_root": robot_root,
+        "mjcf_path": str(model.path),
+        "total": len(all_rows),
+        "matches": matches,
+        "mismatches": mismatches,
+        "sections": {
+            "joints": {"total": len(joints.rows), "matches": joints.matches, "mismatches": joints.mismatches},
+            "cameras": {
+                "total": len(cam_rows),
+                "matches": sum(1 for r in cam_rows if r.status == "match"),
+                "mismatches": sum(1 for r in cam_rows if r.status != "match"),
+            },
+            "collisions_materials": {
+                "total": len(col_rows),
+                "matches": sum(1 for r in col_rows if r.status == "match"),
+                "mismatches": sum(1 for r in col_rows if r.status != "match"),
+            },
+        },
+        "rows": [r.to_dict() for r in all_rows],
     }

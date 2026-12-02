@@ -12,6 +12,7 @@ setup(
         (f"share/{package_name}", ["package.xml"]),
         (f"share/{package_name}/launch", glob("launch/*.launch.py")),
         (f"share/{package_name}/urdf", glob("urdf/*.urdf")),
+        (f"share/{package_name}/config/moveit", glob("config/moveit/*")),
     ],
     install_requires=["setuptools"],
     zip_safe=True,

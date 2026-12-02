@@ -2,10 +2,11 @@
 
 from __future__ import annotations
 
+import json
 from pathlib import Path
 from typing import Any
 
-from .logic import apply_stage_fixups, audit_stage, ensure_xsim_bench_on_path
+from .logic import apply_stage_fixups, audit_full_stage, audit_stage, ensure_xsim_bench_on_path
 
 ensure_xsim_bench_on_path()
 from xsim_bench.kinematics.mjcf import load_mjcf  # noqa: E402
@@ -58,8 +59,12 @@ class XsimGraspAuditorExtension(omni.ext.IExt):
                 with ui.HStack(height=28, spacing=8):
                     ui.Button("Audit Stage", clicked_fn=self._on_audit)
                     ui.Button("Apply MJCF Fixups", clicked_fn=self._on_apply)
+                with ui.HStack(height=28, spacing=8):
+                    ui.Button("Audit Full Scene (v2)", clicked_fn=self._on_audit_full)
+                    ui.Button("Export JSON Report", clicked_fn=self._on_export)
                 self._status_label = ui.Label("Ready.", height=22)
                 self._details_label = ui.Label("", word_wrap=True)
+                self._last_report: dict[str, Any] | None = None
 
     def on_shutdown(self) -> None:
         if self._window is not None:
@@ -99,3 +104,29 @@ class XsimGraspAuditorExtension(omni.ext.IExt):
             f"mismatches {before['mismatches']} -> {after['mismatches']}"
         )
         self._details_label.text = "Stage updated from MJCF source values."
+        self._last_report = result
+
+    def _on_audit_full(self) -> None:
+        stage = self._current_stage()
+        if stage is None:
+            self._status_label.text = "No open USD stage."
+            return
+        mjcf = Path(self._mjcf_model.as_string)
+        root = self._root_model.as_string
+        report = audit_full_stage(stage, root, load_mjcf(mjcf))
+        self._last_report = report
+        self._status_label.text = f"Full Audit v2: {report['matches']}/{report['total']} match, {report['mismatches']} mismatch"
+        bad = [r for r in report["rows"] if r["status"] != "match"]
+        self._details_label.text = "\n".join(
+            f"[{r['kind']}] {r['joint']}.{r['field']}: expected={r['expected']}, actual={r['actual']} ({r['status']})"
+            for r in bad[:10]
+        ) or "All audited joints, cameras, and collisions match."
+
+    def _on_export(self) -> None:
+        if self._last_report is None:
+            self._status_label.text = "Run an audit before exporting."
+            return
+        out = Path(self._mjcf_model.as_string).resolve().parents[2] / "results" / "ext" / "stage_audit_export.json"
+        out.parent.mkdir(parents=True, exist_ok=True)
+        out.write_text(json.dumps(self._last_report, indent=1), encoding="utf-8")
+        self._status_label.text = f"Exported report -> {out.name}"

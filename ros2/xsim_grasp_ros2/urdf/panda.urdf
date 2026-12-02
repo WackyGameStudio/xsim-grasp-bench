@@ -1,8 +1,18 @@
 <?xml version="1.0"?>
 <robot name="panda">
-  <link name="link0"/>
+  <link name="link0">
+    <collision>
+      <origin xyz="0 0 0.05" rpy="0 0 0"/>
+      <geometry><cylinder radius="0.065" length="0.12"/></geometry>
+    </collision>
+  </link>
 
-  <link name="link1"/>
+  <link name="link1">
+    <collision>
+      <origin xyz="0 0 -0.14" rpy="0 0 0"/>
+      <geometry><cylinder radius="0.065" length="0.28"/></geometry>
+    </collision>
+  </link>
   <joint name="joint1" type="revolute">
     <parent link="link0"/>
     <child link="link1"/>
@@ -11,7 +21,12 @@
     <limit lower="-2.8973" upper="2.8973" effort="87.0" velocity="2.175"/>
   </joint>
 
-  <link name="link2"/>
+  <link name="link2">
+    <collision>
+      <origin xyz="0 -0.15 0" rpy="1.5707963268 0 0"/>
+      <geometry><cylinder radius="0.065" length="0.30"/></geometry>
+    </collision>
+  </link>
   <joint name="joint2" type="revolute">
     <parent link="link1"/>
     <child link="link2"/>
@@ -20,7 +35,12 @@
     <limit lower="-1.7628" upper="1.7628" effort="87.0" velocity="2.175"/>
   </joint>
 
-  <link name="link3"/>
+  <link name="link3">
+    <collision>
+      <origin xyz="0.04 0 0" rpy="0 1.5707963268 0"/>
+      <geometry><cylinder radius="0.06" length="0.14"/></geometry>
+    </collision>
+  </link>
   <joint name="joint3" type="revolute">
     <parent link="link2"/>
     <child link="link3"/>
@@ -29,7 +49,12 @@
     <limit lower="-2.8973" upper="2.8973" effort="87.0" velocity="2.175"/>
   </joint>
 
-  <link name="link4"/>
+  <link name="link4">
+    <collision>
+      <origin xyz="-0.04 0.19 0" rpy="1.5707963268 0 0"/>
+      <geometry><cylinder radius="0.06" length="0.34"/></geometry>
+    </collision>
+  </link>
   <joint name="joint4" type="revolute">
     <parent link="link3"/>
     <child link="link4"/>
@@ -38,7 +63,12 @@
     <limit lower="-3.0718" upper="-0.0698" effort="87.0" velocity="2.175"/>
   </joint>
 
-  <link name="link5"/>
+  <link name="link5">
+    <collision>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <geometry><cylinder radius="0.055" length="0.12"/></geometry>
+    </collision>
+  </link>
   <joint name="joint5" type="revolute">
     <parent link="link4"/>
     <child link="link5"/>
@@ -47,7 +77,12 @@
     <limit lower="-2.8973" upper="2.8973" effort="12.0" velocity="2.61"/>
   </joint>
 
-  <link name="link6"/>
+  <link name="link6">
+    <collision>
+      <origin xyz="0.04 0 0" rpy="0 1.5707963268 0"/>
+      <geometry><cylinder radius="0.055" length="0.12"/></geometry>
+    </collision>
+  </link>
   <joint name="joint6" type="revolute">
     <parent link="link5"/>
     <child link="link6"/>
@@ -56,7 +91,12 @@
     <limit lower="-0.0175" upper="3.7525" effort="12.0" velocity="2.61"/>
   </joint>
 
-  <link name="link7"/>
+  <link name="link7">
+    <collision>
+      <origin xyz="0 0 0.05" rpy="0 0 0"/>
+      <geometry><cylinder radius="0.05" length="0.10"/></geometry>
+    </collision>
+  </link>
   <joint name="joint7" type="revolute">
     <parent link="link6"/>
     <child link="link7"/>
@@ -65,7 +105,12 @@
     <limit lower="-2.8973" upper="2.8973" effort="12.0" velocity="2.61"/>
   </joint>
 
-  <link name="hand"/>
+  <link name="hand">
+    <collision>
+      <origin xyz="0 0 0.03" rpy="0 0 0"/>
+      <geometry><box size="0.05 0.19 0.06"/></geometry>
+    </collision>
+  </link>
   <joint name="hand_joint" type="fixed">
     <parent link="link7"/>
     <child link="hand"/>
@@ -79,7 +124,12 @@
     <origin xyz="0.0 0.0 0.1034" rpy="0.0 0.0 0.0"/>
   </joint>
 
-  <link name="left_finger"/>
+  <link name="left_finger">
+    <collision>
+      <origin xyz="0 0.01 0.025" rpy="0 0 0"/>
+      <geometry><box size="0.02 0.02 0.05"/></geometry>
+    </collision>
+  </link>
   <joint name="finger_joint1" type="prismatic">
     <parent link="hand"/>
     <child link="left_finger"/>
@@ -88,12 +138,31 @@
     <limit lower="0.0" upper="0.04" effort="100.0" velocity="0.2"/>
   </joint>
 
-  <link name="right_finger"/>
+  <link name="right_finger">
+    <collision>
+      <origin xyz="0 0.01 0.025" rpy="0 0 0"/>
+      <geometry><box size="0.02 0.02 0.05"/></geometry>
+    </collision>
+  </link>
   <joint name="finger_joint2" type="prismatic">
     <parent link="hand"/>
     <child link="right_finger"/>
     <origin xyz="0.0 0.0 0.0584" rpy="0.0 0.0 3.1415926536"/>
     <axis xyz="0 1 0"/>
     <limit lower="0.0" upper="0.04" effort="100.0" velocity="0.2"/>
+  </joint>
+
+  <link name="overhead_camera_link"/>
+  <joint name="overhead_camera_joint" type="fixed">
+    <parent link="link0"/>
+    <child link="overhead_camera_link"/>
+    <origin xyz="0.85 0.0 0.72" rpy="0.0 0.0 0.0"/>
+  </joint>
+
+  <link name="overhead_camera_optical_frame"/>
+  <joint name="overhead_camera_optical_joint" type="fixed">
+    <parent link="overhead_camera_link"/>
+    <child link="overhead_camera_optical_frame"/>
+    <origin xyz="0.0 0.0 0.0" rpy="-2.6721647621 0.0 1.5707963268"/>
   </joint>
 </robot>

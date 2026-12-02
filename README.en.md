@@ -69,6 +69,26 @@ The full correspondence table (drive model, friction combine rules, …) is in [
 - **ROS 2 Jazzy Package (`xsim_grasp_ros2`)** ([docs/ros2.md](docs/ros2.md)): Kinematic URDF matching `panda.xml` within `1e-6 m`, `robot_state_publisher`, `/joint_states`, and a `FollowJointTrajectory` action server/client (`ros2/xsim_grasp_ros2/`) verified in `osrf/ros:jazzy-ros-base` CI and `ros2 bag`.
 - **Architecture Decision Records**: [docs/adr.md](docs/adr.md)
 
+### v2.0 Extensions (RGB-D Perception · Multi-Object BiRRT · Closed-Loop Contact · C++20 ROS 2 · Kit QA v2 · SDG)
+
+| Module / Experiment | Result | Details |
+| :--- | :--- | :--- |
+| **V1** Camera & Depth Unprojection Audit | Top-face 3D pose error: MuJoCo **p50 0.270 mm / 0.202°** (`n=20`), Isaac Sim **p50 0.054 mm / 0.118°** (`n=10`), cross-sim unprojection diff **p50 0.147 mm / 0.000°**. Caught USD default 1.0 m near-clipping defect and fixed to 0.05 m | [V1](docs/experiments.md#v1--카메라깊이-역투영-교차-감사) |
+| **V2** Vision-in-the-Loop Grasp & Sensitivity | RGB-D pose estimation only (no oracle pose): MuJoCo **96/100 (96.0%, xy_err p50 0.12 mm)**, Isaac Sim **20/20 (100%, xy_err p50 0.06 mm)**, plus 20-cell depth noise (`0–5 mm`) × Hand-Eye bias (`0–15 mm`) sweep | [V2](docs/experiments.md#v2--비전-기반-파지--민감도) |
+| **M1** Multi-Object Pick-and-Place & BiRRT | 3 object shapes (Cube, Cylinder, Box) over a `0.16 m` barrier: straight IK baseline **0/45 (45/45 collisions)** vs upright-constrained BiRRT **MuJoCo 40/45 (88.9%, held-before-open 43/45 = 95.6%, 0/45 collisions)** · **Isaac Sim 9/9 (100%, 0/9 collisions)**, place error p50 `9.1–17.2 mm`. X2 boundary (`μ=0.5, 0.1 kg`) contact closed-loop: `13/20 → 14/20` (`max_contact p50 2.85 N`) | [M1](docs/experiments.md#m1--다중객체-pick-and-place--충돌-회피) |
+| **C1** C++20 ROS 2 Controller & MoveIt 2 | `ros2/xsim_grasp_cpp` (C++20 FK/Jacobian/DLS-IK + 200 Hz node + `gtest` 3/3) + `PointCloud2` vision topics + MoveIt 2 config (`config/moveit/`). 1,000 IK solves: Python **p50 10,629 µs (86.5 Hz)** vs C++20 **p50 13.74 µs (50,714 Hz, 773.5× speedup)**. WSL2 Vision→C++→`FollowJointTrajectory` E2E (`0.486 ms` plan, `ros2 bag` 537 msgs) | [docs/ros2.md](docs/ros2.md) |
+| **Kit Ext v2 & SDG** | Extended `xsim.grasp.auditor` with USD camera near-clip & collision/material auditing (47 attributes, `1 → 0` mismatches, [audit_ext_v2_verify.json](results/ext/audit_ext_v2_verify.json)). Exported `xsim-sdg/v1` RGB-D + Mask + 3D BBox datasets (MuJoCo 15/15, Isaac Sim 5/5) | [docs/kit_extension.md](docs/kit_extension.md) |
+
+![V2 vision-in-the-loop grasp](docs/media/v2_vision_grasp.gif)
+
+![M1 obstacle avoidance pick-and-place](docs/media/m1_pick_place_obstacle.gif)
+
+![M1 results](results/m1/m1_pick_place.png)
+
+![C1 latency comparison](results/c1/cpp_vs_python_latency.png)
+
+![V2 sensitivity](results/v2/v2_noise_sensitivity.png)
+
 ## Run
 
 ```powershell

@@ -1,0 +1,808 @@
+{
+ "before": {
+  "schema": "xsim-auditor/v2",
+  "robot_root": "/World/panda",
+  "mjcf_path": "C:\\Users\\wackyky\\Desktop\\robot\\xsim-grasp-bench\\assets\\franka_emika_panda\\panda.xml",
+  "total": 47,
+  "matches": 46,
+  "mismatches": 1,
+  "sections": {
+   "joints": {
+    "total": 36,
+    "matches": 36,
+    "mismatches": 0
+   },
+   "cameras": {
+    "total": 3,
+    "matches": 2,
+    "mismatches": 1
+   },
+   "collisions_materials": {
+    "total": 8,
+    "matches": 8,
+    "mismatches": 0
+   }
+  },
+  "rows": [
+   {
+    "joint": "joint1",
+    "kind": "angular",
+    "field": "stiffness",
+    "expected": 78.53981633974483,
+    "actual": 78.5398178100586,
+    "status": "match"
+   },
+   {
+    "joint": "joint1",
+    "kind": "angular",
+    "field": "damping",
+    "expected": 7.871434926494426,
+    "actual": 7.871434688568115,
+    "status": "match"
+   },
+   {
+    "joint": "joint1",
+    "kind": "angular",
+    "field": "maxForce",
+    "expected": 87.0,
+    "actual": 87.0,
+    "status": "match"
+   },
+   {
+    "joint": "joint1",
+    "kind": "angular",
+    "field": "armature",
+    "expected": 0.1,
+    "actual": 0.10000000149011612,
+    "status": "match"
+   },
+   {
+    "joint": "joint2",
+    "kind": "angular",
+    "field": "stiffness",
+    "expected": 78.53981633974483,
+    "actual": 78.5398178100586,
+    "status": "match"
+   },
+   {
+    "joint": "joint2",
+    "kind": "angular",
+    "field": "damping",
+    "expected": 7.871434926494426,
+    "actual": 7.871434688568115,
+    "status": "match"
+   },
+   {
+    "joint": "joint2",
+    "kind": "angular",
+    "field": "maxForce",
+    "expected": 87.0,
+    "actual": 87.0,
+    "status": "match"
+   },
+   {
+    "joint": "joint2",
+    "kind": "angular",
+    "field": "armature",
+    "expected": 0.1,
+    "actual": 0.10000000149011612,
+    "status": "match"
+   },
+   {
+    "joint": "joint3",
+    "kind": "angular",
+    "field": "stiffness",
+    "expected": 61.086523819801535,
+    "actual": 61.086524963378906,
+    "status": "match"
+   },
+   {
+    "joint": "joint3",
+    "kind": "angular",
+    "field": "damping",
+    "expected": 6.126105674500097,
+    "actual": 6.126105785369873,
+    "status": "match"
+   },
+   {
+    "joint": "joint3",
+    "kind": "angular",
+    "field": "maxForce",
+    "expected": 87.0,
+    "actual": 87.0,
+    "status": "match"
+   },
+   {
+    "joint": "joint3",
+    "kind": "angular",
+    "field": "armature",
+    "expected": 0.1,
+    "actual": 0.10000000149011612,
+    "status": "match"
+   },
+   {
+    "joint": "joint4",
+    "kind": "angular",
+    "field": "stiffness",
+    "expected": 61.086523819801535,
+    "actual": 61.086524963378906,
+    "status": "match"
+   },
+   {
+    "joint": "joint4",
+    "kind": "angular",
+    "field": "damping",
+    "expected": 6.126105674500097,
+    "actual": 6.126105785369873,
+    "status": "match"
+   },
+   {
+    "joint": "joint4",
+    "kind": "angular",
+    "field": "maxForce",
+    "expected": 87.0,
+    "actual": 87.0,
+    "status": "match"
+   },
+   {
+    "joint": "joint4",
+    "kind": "angular",
+    "field": "armature",
+    "expected": 0.1,
+    "actual": 0.10000000149011612,
+    "status": "match"
+   },
+   {
+    "joint": "joint5",
+    "kind": "angular",
+    "field": "stiffness",
+    "expected": 34.90658503988659,
+    "actual": 34.906585693359375,
+    "status": "match"
+   },
+   {
+    "joint": "joint5",
+    "kind": "angular",
+    "field": "damping",
+    "expected": 3.5081117965086026,
+    "actual": 3.5081117153167725,
+    "status": "match"
+   },
+   {
+    "joint": "joint5",
+    "kind": "angular",
+    "field": "maxForce",
+    "expected": 12.0,
+    "actual": 12.0,
+    "status": "match"
+   },
+   {
+    "joint": "joint5",
+    "kind": "angular",
+    "field": "armature",
+    "expected": 0.1,
+    "actual": 0.10000000149011612,
+    "status": "match"
+   },
+   {
+    "joint": "joint6",
+    "kind": "angular",
+    "field": "stiffness",
+    "expected": 34.90658503988659,
+    "actual": 34.906585693359375,
+    "status": "match"
+   },
+   {
+    "joint": "joint6",
+    "kind": "angular",
+    "field": "damping",
+    "expected": 3.5081117965086026,
+    "actual": 3.5081117153167725,
+    "status": "match"
+   },
+   {
+    "joint": "joint6",
+    "kind": "angular",
+    "field": "maxForce",
+    "expected": 12.0,
+    "actual": 12.0,
+    "status": "match"
+   },
+   {
+    "joint": "joint6",
+    "kind": "angular",
+    "field": "armature",
+    "expected": 0.1,
+    "actual": 0.10000000149011612,
+    "status": "match"
+   },
+   {
+    "joint": "joint7",
+    "kind": "angular",
+    "field": "stiffness",
+    "expected": 34.90658503988659,
+    "actual": 34.906585693359375,
+    "status": "match"
+   },
+   {
+    "joint": "joint7",
+    "kind": "angular",
+    "field": "damping",
+    "expected": 3.5081117965086026,
+    "actual": 3.5081117153167725,
+    "status": "match"
+   },
+   {
+    "joint": "joint7",
+    "kind": "angular",
+    "field": "maxForce",
+    "expected": 12.0,
+    "actual": 12.0,
+    "status": "match"
+   },
+   {
+    "joint": "joint7",
+    "kind": "angular",
+    "field": "armature",
+    "expected": 0.1,
+    "actual": 0.10000000149011612,
+    "status": "match"
+   },
+   {
+    "joint": "finger_joint1",
+    "kind": "linear",
+    "field": "stiffness",
+    "expected": 50.0,
+    "actual": 50.0,
+    "status": "match"
+   },
+   {
+    "joint": "finger_joint1",
+    "kind": "linear",
+    "field": "damping",
+    "expected": 6.0,
+    "actual": 6.0,
+    "status": "match"
+   },
+   {
+    "joint": "finger_joint1",
+    "kind": "linear",
+    "field": "maxForce",
+    "expected": 50.0,
+    "actual": 50.0,
+    "status": "match"
+   },
+   {
+    "joint": "finger_joint1",
+    "kind": "linear",
+    "field": "armature",
+    "expected": 0.1,
+    "actual": 0.10000000149011612,
+    "status": "match"
+   },
+   {
+    "joint": "finger_joint2",
+    "kind": "linear",
+    "field": "stiffness",
+    "expected": 50.0,
+    "actual": 50.0,
+    "status": "match"
+   },
+   {
+    "joint": "finger_joint2",
+    "kind": "linear",
+    "field": "damping",
+    "expected": 6.0,
+    "actual": 6.0,
+    "status": "match"
+   },
+   {
+    "joint": "finger_joint2",
+    "kind": "linear",
+    "field": "maxForce",
+    "expected": 50.0,
+    "actual": 50.0,
+    "status": "match"
+   },
+   {
+    "joint": "finger_joint2",
+    "kind": "linear",
+    "field": "armature",
+    "expected": 0.1,
+    "actual": 0.10000000149011612,
+    "status": "match"
+   },
+   {
+    "joint": "/World/OverheadCamera",
+    "kind": "camera",
+    "field": "focalLength_mm",
+    "expected": 18.971191949823076,
+    "actual": 18.97119140625,
+    "status": "match"
+   },
+   {
+    "joint": "/World/OverheadCamera",
+    "kind": "camera",
+    "field": "horizontalAperture_mm",
+    "expected": 20.955,
+    "actual": 20.954999923706055,
+    "status": "match"
+   },
+   {
+    "joint": "/World/OverheadCamera",
+    "kind": "camera",
+    "field": "clippingRange_near_m",
+    "expected": 0.05,
+    "actual": 1.0,
+    "status": "mismatch"
+   },
+   {
+    "joint": "/World/floor",
+    "kind": "collision",
+    "field": "hasCollisionAPI",
+    "expected": 1.0,
+    "actual": 1.0,
+    "status": "match"
+   },
+   {
+    "joint": "/World/floor",
+    "kind": "material",
+    "field": "staticFriction",
+    "expected": 1.0,
+    "actual": 1.0,
+    "status": "match"
+   },
+   {
+    "joint": "/World/floor",
+    "kind": "material",
+    "field": "dynamicFriction",
+    "expected": 1.0,
+    "actual": 1.0,
+    "status": "match"
+   },
+   {
+    "joint": "/World/floor",
+    "kind": "material",
+    "field": "restitution",
+    "expected": 0.0,
+    "actual": 0.0,
+    "status": "match"
+   },
+   {
+    "joint": "/World/cube",
+    "kind": "collision",
+    "field": "hasCollisionAPI",
+    "expected": 1.0,
+    "actual": 1.0,
+    "status": "match"
+   },
+   {
+    "joint": "/World/cube",
+    "kind": "material",
+    "field": "staticFriction",
+    "expected": 1.0,
+    "actual": 1.0,
+    "status": "match"
+   },
+   {
+    "joint": "/World/cube",
+    "kind": "material",
+    "field": "dynamicFriction",
+    "expected": 1.0,
+    "actual": 1.0,
+    "status": "match"
+   },
+   {
+    "joint": "/World/cube",
+    "kind": "material",
+    "field": "restitution",
+    "expected": 0.0,
+    "actual": 0.0,
+    "status": "match"
+   }
+  ]
+ },
+ "after": {
+  "schema": "xsim-auditor/v2",
+  "robot_root": "/World/panda",
+  "mjcf_path": "C:\\Users\\wackyky\\Desktop\\robot\\xsim-grasp-bench\\assets\\franka_emika_panda\\panda.xml",
+  "total": 47,
+  "matches": 47,
+  "mismatches": 0,
+  "sections": {
+   "joints": {
+    "total": 36,
+    "matches": 36,
+    "mismatches": 0
+   },
+   "cameras": {
+    "total": 3,
+    "matches": 3,
+    "mismatches": 0
+   },
+   "collisions_materials": {
+    "total": 8,
+    "matches": 8,
+    "mismatches": 0
+   }
+  },
+  "rows": [
+   {
+    "joint": "joint1",
+    "kind": "angular",
+    "field": "stiffness",
+    "expected": 78.53981633974483,
+    "actual": 78.5398178100586,
+    "status": "match"
+   },
+   {
+    "joint": "joint1",
+    "kind": "angular",
+    "field": "damping",
+    "expected": 7.871434926494426,
+    "actual": 7.871434688568115,
+    "status": "match"
+   },
+   {
+    "joint": "joint1",
+    "kind": "angular",
+    "field": "maxForce",
+    "expected": 87.0,
+    "actual": 87.0,
+    "status": "match"
+   },
+   {
+    "joint": "joint1",
+    "kind": "angular",
+    "field": "armature",
+    "expected": 0.1,
+    "actual": 0.10000000149011612,
+    "status": "match"
+   },
+   {
+    "joint": "joint2",
+    "kind": "angular",
+    "field": "stiffness",
+    "expected": 78.53981633974483,
+    "actual": 78.5398178100586,
+    "status": "match"
+   },
+   {
+    "joint": "joint2",
+    "kind": "angular",
+    "field": "damping",
+    "expected": 7.871434926494426,
+    "actual": 7.871434688568115,
+    "status": "match"
+   },
+   {
+    "joint": "joint2",
+    "kind": "angular",
+    "field": "maxForce",
+    "expected": 87.0,
+    "actual": 87.0,
+    "status": "match"
+   },
+   {
+    "joint": "joint2",
+    "kind": "angular",
+    "field": "armature",
+    "expected": 0.1,
+    "actual": 0.10000000149011612,
+    "status": "match"
+   },
+   {
+    "joint": "joint3",
+    "kind": "angular",
+    "field": "stiffness",
+    "expected": 61.086523819801535,
+    "actual": 61.086524963378906,
+    "status": "match"
+   },
+   {
+    "joint": "joint3",
+    "kind": "angular",
+    "field": "damping",
+    "expected": 6.126105674500097,
+    "actual": 6.126105785369873,
+    "status": "match"
+   },
+   {
+    "joint": "joint3",
+    "kind": "angular",
+    "field": "maxForce",
+    "expected": 87.0,
+    "actual": 87.0,
+    "status": "match"
+   },
+   {
+    "joint": "joint3",
+    "kind": "angular",
+    "field": "armature",
+    "expected": 0.1,
+    "actual": 0.10000000149011612,
+    "status": "match"
+   },
+   {
+    "joint": "joint4",
+    "kind": "angular",
+    "field": "stiffness",
+    "expected": 61.086523819801535,
+    "actual": 61.086524963378906,
+    "status": "match"
+   },
+   {
+    "joint": "joint4",
+    "kind": "angular",
+    "field": "damping",
+    "expected": 6.126105674500097,
+    "actual": 6.126105785369873,
+    "status": "match"
+   },
+   {
+    "joint": "joint4",
+    "kind": "angular",
+    "field": "maxForce",
+    "expected": 87.0,
+    "actual": 87.0,
+    "status": "match"
+   },
+   {
+    "joint": "joint4",
+    "kind": "angular",
+    "field": "armature",
+    "expected": 0.1,
+    "actual": 0.10000000149011612,
+    "status": "match"
+   },
+   {
+    "joint": "joint5",
+    "kind": "angular",
+    "field": "stiffness",
+    "expected": 34.90658503988659,
+    "actual": 34.906585693359375,
+    "status": "match"
+   },
+   {
+    "joint": "joint5",
+    "kind": "angular",
+    "field": "damping",
+    "expected": 3.5081117965086026,
+    "actual": 3.5081117153167725,
+    "status": "match"
+   },
+   {
+    "joint": "joint5",
+    "kind": "angular",
+    "field": "maxForce",
+    "expected": 12.0,
+    "actual": 12.0,
+    "status": "match"
+   },
+   {
+    "joint": "joint5",
+    "kind": "angular",
+    "field": "armature",
+    "expected": 0.1,
+    "actual": 0.10000000149011612,
+    "status": "match"
+   },
+   {
+    "joint": "joint6",
+    "kind": "angular",
+    "field": "stiffness",
+    "expected": 34.90658503988659,
+    "actual": 34.906585693359375,
+    "status": "match"
+   },
+   {
+    "joint": "joint6",
+    "kind": "angular",
+    "field": "damping",
+    "expected": 3.5081117965086026,
+    "actual": 3.5081117153167725,
+    "status": "match"
+   },
+   {
+    "joint": "joint6",
+    "kind": "angular",
+    "field": "maxForce",
+    "expected": 12.0,
+    "actual": 12.0,
+    "status": "match"
+   },
+   {
+    "joint": "joint6",
+    "kind": "angular",
+    "field": "armature",
+    "expected": 0.1,
+    "actual": 0.10000000149011612,
+    "status": "match"
+   },
+   {
+    "joint": "joint7",
+    "kind": "angular",
+    "field": "stiffness",
+    "expected": 34.90658503988659,
+    "actual": 34.906585693359375,
+    "status": "match"
+   },
+   {
+    "joint": "joint7",
+    "kind": "angular",
+    "field": "damping",
+    "expected": 3.5081117965086026,
+    "actual": 3.5081117153167725,
+    "status": "match"
+   },
+   {
+    "joint": "joint7",
+    "kind": "angular",
+    "field": "maxForce",
+    "expected": 12.0,
+    "actual": 12.0,
+    "status": "match"
+   },
+   {
+    "joint": "joint7",
+    "kind": "angular",
+    "field": "armature",
+    "expected": 0.1,
+    "actual": 0.10000000149011612,
+    "status": "match"
+   },
+   {
+    "joint": "finger_joint1",
+    "kind": "linear",
+    "field": "stiffness",
+    "expected": 50.0,
+    "actual": 50.0,
+    "status": "match"
+   },
+   {
+    "joint": "finger_joint1",
+    "kind": "linear",
+    "field": "damping",
+    "expected": 6.0,
+    "actual": 6.0,
+    "status": "match"
+   },
+   {
+    "joint": "finger_joint1",
+    "kind": "linear",
+    "field": "maxForce",
+    "expected": 50.0,
+    "actual": 50.0,
+    "status": "match"
+   },
+   {
+    "joint": "finger_joint1",
+    "kind": "linear",
+    "field": "armature",
+    "expected": 0.1,
+    "actual": 0.10000000149011612,
+    "status": "match"
+   },
+   {
+    "joint": "finger_joint2",
+    "kind": "linear",
+    "field": "stiffness",
+    "expected": 50.0,
+    "actual": 50.0,
+    "status": "match"
+   },
+   {
+    "joint": "finger_joint2",
+    "kind": "linear",
+    "field": "damping",
+    "expected": 6.0,
+    "actual": 6.0,
+    "status": "match"
+   },
+   {
+    "joint": "finger_joint2",
+    "kind": "linear",
+    "field": "maxForce",
+    "expected": 50.0,
+    "actual": 50.0,
+    "status": "match"
+   },
+   {
+    "joint": "finger_joint2",
+    "kind": "linear",
+    "field": "armature",
+    "expected": 0.1,
+    "actual": 0.10000000149011612,
+    "status": "match"
+   },
+   {
+    "joint": "/World/OverheadCamera",
+    "kind": "camera",
+    "field": "focalLength_mm",
+    "expected": 18.971191949823076,
+    "actual": 18.97119140625,
+    "status": "match"
+   },
+   {
+    "joint": "/World/OverheadCamera",
+    "kind": "camera",
+    "field": "horizontalAperture_mm",
+    "expected": 20.955,
+    "actual": 20.954999923706055,
+    "status": "match"
+   },
+   {
+    "joint": "/World/OverheadCamera",
+    "kind": "camera",
+    "field": "clippingRange_near_m",
+    "expected": 0.05,
+    "actual": 0.05000000074505806,
+    "status": "match"
+   },
+   {
+    "joint": "/World/floor",
+    "kind": "collision",
+    "field": "hasCollisionAPI",
+    "expected": 1.0,
+    "actual": 1.0,
+    "status": "match"
+   },
+   {
+    "joint": "/World/floor",
+    "kind": "material",
+    "field": "staticFriction",
+    "expected": 1.0,
+    "actual": 1.0,
+    "status": "match"
+   },
+   {
+    "joint": "/World/floor",
+    "kind": "material",
+    "field": "dynamicFriction",
+    "expected": 1.0,
+    "actual": 1.0,
+    "status": "match"
+   },
+   {
+    "joint": "/World/floor",
+    "kind": "material",
+    "field": "restitution",
+    "expected": 0.0,
+    "actual": 0.0,
+    "status": "match"
+   },
+   {
+    "joint": "/World/cube",
+    "kind": "collision",
+    "field": "hasCollisionAPI",
+    "expected": 1.0,
+    "actual": 1.0,
+    "status": "match"
+   },
+   {
+    "joint": "/World/cube",
+    "kind": "material",
+    "field": "staticFriction",
+    "expected": 1.0,
+    "actual": 1.0,
+    "status": "match"
+   },
+   {
+    "joint": "/World/cube",
+    "kind": "material",
+    "field": "dynamicFriction",
+    "expected": 1.0,
+    "actual": 1.0,
+    "status": "match"
+   },
+   {
+    "joint": "/World/cube",
+    "kind": "material",
+    "field": "restitution",
+    "expected": 0.0,
+    "actual": 0.0,
+    "status": "match"
+   }
+  ]
+ }
+}

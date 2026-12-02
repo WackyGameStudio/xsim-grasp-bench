@@ -1,0 +1,82 @@
+{
+ "schema": "xsim-manifest/v1",
+ "experiment": "m1",
+ "created_utc": "2026-12-02T07:19:30+00:00",
+ "params": {
+  "backend": "mujoco",
+  "n_per_shape": 15,
+  "seed": 0,
+  "run_baseline": true,
+  "run_boundary": true
+ },
+ "git": {
+  "commit": "8528b358d8aae37b0ef8b6979c2b75c115300660",
+  "code_dirty": true,
+  "code_paths": [
+   "src",
+   "tools",
+   "assets/franka_emika_panda",
+   "pyproject.toml",
+   "uv.lock"
+  ]
+ },
+ "assets": {
+  "panda_mjcf": {
+   "path": "assets/franka_emika_panda/panda.xml",
+   "sha256": "c047a49f3c770ff2393e2a74f7e0fbd9d99080a305407254f8ff53ac053cde3b"
+  }
+ },
+ "versions": {
+  "python": "3.12.13",
+  "numpy": "2.5.5",
+  "mujoco": "3.12.0"
+ },
+ "platform": "Windows-11-10.0.26300-SP0",
+ "host": {
+  "cpu": "AMD Ryzen AI 7 350 w/ Radeon 860M",
+  "numpy_simd": {
+   "baseline": [
+    "X86_V2"
+   ],
+   "found": [
+    "X86_V3"
+   ]
+  },
+  "blas": [
+   {
+    "internal_api": "openblas",
+    "version": "0.3.34.237.2",
+    "architecture": "SkylakeX"
+   }
+  ],
+  "npy_disable_cpu_features": null,
+  "openblas_coretype": null
+ },
+ "simulator_settings": {
+  "timestep": 0.002,
+  "integrator": 3,
+  "cone": 0,
+  "solver": 2,
+  "iterations": 100,
+  "substeps": 10,
+  "friction": {
+   "sliding_all_geoms": 1.0,
+   "torsional": 0.005,
+   "rolling": 0.0001,
+   "combine": "max (MuJoCo); every geom set to the same value"
+  },
+  "gripper": "Menagerie tendon actuator (kp 100 N/m on mean opening, kd 10)",
+  "arm": "Menagerie position actuators (kp 4500/3500/2000, kd = kp/10)"
+ },
+ "git_at_start": {
+  "commit": "8528b358d8aae37b0ef8b6979c2b75c115300660",
+  "code_dirty": true,
+  "code_paths": [
+   "src",
+   "tools",
+   "assets/franka_emika_panda",
+   "pyproject.toml",
+   "uv.lock"
+  ]
+ }
+}

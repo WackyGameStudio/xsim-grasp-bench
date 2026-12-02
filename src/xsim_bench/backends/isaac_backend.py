@@ -7,16 +7,18 @@ from pathlib import Path
 
 import numpy as np
 
-from ..kinematics import load_mjcf
+from ..kinematics import KinematicTree, load_mjcf
+from ..perception.camera import DEFAULT_CAMERA, CameraSpec, extrinsics_world_from_opt, intrinsics_matrix
+from ..planning.collision import min_obstacle_clearance
 from ..robot import ARM_JOINTS, FINGER_JOINTS, PANDA_MJCF
-from ..task import TaskSpec
-from .base import SimState
+from ..task import PickPlaceSpec, TaskSpec
+from .base import RgbdFrame, SimState
 
 
 class IsaacBackend:
     name = "isaac"
 
-    def __init__(self, spec: TaskSpec, usd_path: Path | None = None, fixups: bool = True, device: str = "cpu",
+    def __init__(self, spec: TaskSpec | PickPlaceSpec, usd_path: Path | None = None, fixups: bool = True, device: str = "cpu",
                  fresh_scene_per_episode: bool = True):
         import omni.kit.app
         import omni.timeline
@@ -35,7 +37,9 @@ class IsaacBackend:
         self.device = device
         self._sm = SimulationManager
         self._app = omni.kit.app.get_app()
-        self.scene_info = build_stage(spec, usd, load_mjcf(PANDA_MJCF), fixups=fixups, device=device)
+        self._mjcf_model = load_mjcf(PANDA_MJCF)
+        self._tree = KinematicTree(self._mjcf_model)
+        self.scene_info = build_stage(spec, usd, self._mjcf_model, fixups=fixups, device=device)
         self.art = Articulation(ROBOT)
         self.cube = RigidPrim(CUBE)
         self._timeline = omni.timeline.get_timeline_interface()
@@ -47,6 +51,7 @@ class IsaacBackend:
         self.substeps = int(round(spec.control_dt / spec.physics_dt))
         if abs(SimulationManager.get_physics_dt() - spec.physics_dt) > 1e-12:
             raise RuntimeError(f"physics dt {SimulationManager.get_physics_dt()} != {spec.physics_dt}")
+        self._rep_ctx = None
 
     def _full(self, q9) -> np.ndarray:
         q = np.zeros((1, self._ndof), dtype=np.float32)
@@ -80,9 +85,90 @@ class IsaacBackend:
 
     def state(self) -> SimState:
         q = self.art.get_dof_positions().numpy().reshape(-1)[self._perm].astype(float)
+        try:
+            dq = self.art.get_dof_velocities().numpy().reshape(-1)[self._perm].astype(float)
+        except Exception:  # noqa: BLE001
+            dq = None
         pos, ori = self.cube.get_world_poses()
-        return SimState(q=q, cube_pos=pos.numpy().reshape(-1).astype(float),
-                        cube_quat=ori.numpy().reshape(-1).astype(float))
+        return SimState(
+            q=q,
+            cube_pos=pos.numpy().reshape(-1).astype(float),
+            cube_quat=ori.numpy().reshape(-1).astype(float),
+            dq=dq,
+            finger_contact_force=None,
+        )
+
+    def _ensure_rep_camera(self, spec: CameraSpec):
+        import omni.replicator.core as rep
+        import omni.usd
+        from pxr import Gf, UsdGeom, UsdLux
+
+        if self._rep_ctx is not None and self._rep_ctx["spec"] == spec:
+            return self._rep_ctx
+
+        stage = omni.usd.get_context().get_stage()
+        if not stage.GetPrimAtPath("/World/Render/Dome").IsValid():
+            dome = UsdLux.DomeLight.Define(stage, "/World/Render/Dome")
+            dome.CreateIntensityAttr(700.0)
+            dome.CreateColorAttr(Gf.Vec3f(0.85, 0.9, 1.0))
+            sun = UsdLux.DistantLight.Define(stage, "/World/Render/Sun")
+            sun.CreateIntensityAttr(2500.0)
+            sun.CreateAngleAttr(1.0)
+            UsdGeom.XformCommonAPI(sun).SetRotate(Gf.Vec3f(-50.0, 25.0, 0.0))
+
+        camera = rep.create.camera(
+            position=tuple(spec.eye),
+            look_at=tuple(spec.lookat),
+            focal_length=spec.usd_focal_length_mm(),
+            horizontal_aperture=spec.horizontal_aperture_mm,
+            clipping_range=(0.05, 10.0),
+        )
+        # Ensure clippingRange is authored even if rep.create.camera wraps the camera under an Xform.
+        for prim in stage.Traverse():
+            if prim.IsA(UsdGeom.Camera) and str(prim.GetPath()).startswith("/Replicator"):
+                UsdGeom.Camera(prim).GetClippingRangeAttr().Set(Gf.Vec2f(0.05, 10.0))
+        product = rep.create.render_product(camera, (spec.width, spec.height))
+        rgb = rep.AnnotatorRegistry.get_annotator("rgb")
+        depth = rep.AnnotatorRegistry.get_annotator("distance_to_image_plane")
+        seg = rep.AnnotatorRegistry.get_annotator("instance_id_segmentation")
+        for ann in (rgb, depth, seg):
+            ann.attach([product])
+        self._rep_ctx = {"spec": spec, "rep": rep, "rgb": rgb, "depth": depth, "seg": seg}
+        return self._rep_ctx
+
+    def render_rgbd(self, cam_spec: CameraSpec | None = None) -> RgbdFrame:
+        spec = DEFAULT_CAMERA if cam_spec is None else cam_spec
+        ctx = self._ensure_rep_camera(spec)
+        ctx["rep"].orchestrator.step(rt_subframes=1, delta_time=0.0, pause_timeline=False)
+        rgb = np.asarray(ctx["rgb"].get_data())[..., :3].astype(np.uint8, copy=True)
+        depth = np.asarray(ctx["depth"].get_data(), dtype=np.float32).copy()
+        seg_raw = ctx["seg"].get_data()
+        seg_data = np.asarray(seg_raw["data"])
+        id_to_labels = seg_raw.get("info", {}).get("idToLabels", {})
+        target_ids = [
+            int(k)
+            for k, v in id_to_labels.items()
+            if isinstance(v, str) and (v == "/World/cube" or v.startswith("/World/cube/"))
+        ]
+        mask = np.isin(seg_data, target_ids) if target_ids else np.zeros(depth.shape, dtype=bool)
+        return RgbdFrame(
+            rgb=rgb,
+            depth_m=depth,
+            mask=mask,
+            K=intrinsics_matrix(spec),
+            T_world_opt=extrinsics_world_from_opt(spec),
+        )
+
+    def obstacle_hit(self) -> bool:
+        obs = getattr(self.spec, "obstacle", None)
+        if obs is None:
+            return False
+        s = self.state()
+        c = np.asarray(obs.center, dtype=float)
+        he = np.asarray(obs.half_extents, dtype=float)
+        if np.all(np.abs(s.cube_pos - c) <= he + 0.02):
+            return True
+        return min_obstacle_clearance(self._tree, s.q, obs, carried_radius=0.0) < -0.002
 
     def versions(self) -> dict:
         import importlib.metadata as md

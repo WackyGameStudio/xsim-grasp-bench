@@ -5,11 +5,12 @@ from __future__ import annotations
 from pathlib import Path
 
 from ..kinematics.mjcf import MjcfModel
-from ..task import TaskSpec
+from ..task import PickPlaceSpec, TaskSpec
 from .fixups import apply_fixups
 
 ROBOT = "/World/panda"
 CUBE = "/World/cube"
+OBSTACLE = "/World/obstacle"
 FLOOR = "/World/floor"
 MATERIAL = "/World/PhysicsMaterials/contact"
 GRAVITY = (0.0, 0.0, -9.81)
@@ -49,7 +50,7 @@ def existing_physics_materials(stage, root: str) -> list[dict]:
     return out
 
 
-def build_stage(spec: TaskSpec, robot_usd: Path, model: MjcfModel, fixups: bool = True, device: str = "cpu") -> dict:
+def build_stage(spec: TaskSpec | PickPlaceSpec, robot_usd: Path, model: MjcfModel, fixups: bool = True, device: str = "cpu") -> dict:
     """Create a fresh stage. Returns what was authored (fixup changes, pre-existing materials)."""
     import isaacsim.core.experimental.utils.stage as stage_utils
     from isaacsim.core.simulation_manager import SimulationManager
@@ -85,17 +86,49 @@ def build_stage(spec: TaskSpec, robot_usd: Path, model: MjcfModel, fixups: bool 
     UsdPhysics.CollisionAPI.Apply(floor.GetPrim())
     _bind(floor.GetPrim(), mat)
 
-    cube = UsdGeom.Cube.Define(stage, CUBE)
-    cube.CreateSizeAttr(spec.cube_size)
-    cube.CreateDisplayColorAttr([Gf.Vec3f(0.85, 0.3, 0.2)])
-    UsdGeom.XformCommonAPI(cube).SetTranslate(Gf.Vec3d(0.5, 0.0, spec.cube_half))
+    shape = getattr(spec, "object_shape", "cube")
+    if shape == "cylinder":
+        r, _, cyl_h = spec.object_dims
+        cube = UsdGeom.Cylinder.Define(stage, CUBE)
+        cube.CreateRadiusAttr(float(r))
+        cube.CreateHeightAttr(float(cyl_h))
+        cube.CreateAxisAttr("Z")
+        cube.CreateDisplayColorAttr([Gf.Vec3f(0.2, 0.65, 0.85)])
+        UsdGeom.XformCommonAPI(cube).SetTranslate(Gf.Vec3d(0.5, 0.0, spec.cube_half))
+    elif shape == "box":
+        sx, sy, sz = spec.object_dims
+        cube = UsdGeom.Cube.Define(stage, CUBE)
+        cube.CreateSizeAttr(1.0)
+        cube.CreateDisplayColorAttr([Gf.Vec3f(0.25, 0.78, 0.45)])
+        xf_obj = UsdGeom.XformCommonAPI(cube)
+        xf_obj.SetTranslate(Gf.Vec3d(0.5, 0.0, spec.cube_half))
+        xf_obj.SetScale(Gf.Vec3f(float(sx), float(sy), float(sz)))
+    else:
+        cube = UsdGeom.Cube.Define(stage, CUBE)
+        cube.CreateSizeAttr(spec.cube_size)
+        cube.CreateDisplayColorAttr([Gf.Vec3f(0.85, 0.3, 0.2)])
+        UsdGeom.XformCommonAPI(cube).SetTranslate(Gf.Vec3d(0.5, 0.0, spec.cube_half))
     UsdPhysics.RigidBodyAPI.Apply(cube.GetPrim())
     UsdPhysics.CollisionAPI.Apply(cube.GetPrim())
     UsdPhysics.MassAPI.Apply(cube.GetPrim()).CreateMassAttr(spec.cube_mass)
     _bind(cube.GetPrim(), mat)
+
+    bound_to = [ROBOT, FLOOR, CUBE]
+    obs = getattr(spec, "obstacle", None)
+    if obs is not None:
+        obstacle = UsdGeom.Cube.Define(stage, OBSTACLE)
+        obstacle.CreateSizeAttr(1.0)
+        obstacle.CreateDisplayColorAttr([Gf.Vec3f(0.55, 0.55, 0.60)])
+        xf_obs = UsdGeom.XformCommonAPI(obstacle)
+        xf_obs.SetTranslate(Gf.Vec3d(*[float(v) for v in obs.center]))
+        xf_obs.SetScale(Gf.Vec3f(*[float(2.0 * v) for v in obs.half_extents]))
+        UsdPhysics.CollisionAPI.Apply(obstacle.GetPrim())
+        _bind(obstacle.GetPrim(), mat)
+        bound_to.append(OBSTACLE)
+
     return {"fixups": changes, "imported_physics_materials": imported_materials,
             "articulation_root": str(root.GetPath()),
             "articulation_solver_iterations": {"position": ARTICULATION_ITERATIONS[0],
                                                "velocity": ARTICULATION_ITERATIONS[1], "authored": True},
             "material": {"static": spec.friction, "dynamic": spec.friction, "restitution": 0.0,
-                         "bound_to": [ROBOT, FLOOR, CUBE]}}
+                         "bound_to": bound_to}}

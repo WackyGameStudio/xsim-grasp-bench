@@ -1,0 +1,506 @@
+{
+ "schema": "xsim-manifest/v1",
+ "experiment": "v2",
+ "created_utc": "2026-12-02T05:57:31+00:00",
+ "params": {
+  "backend": "isaac",
+  "n": 20,
+  "seed": 0,
+  "run_sweep": false,
+  "n_sweep": 25,
+  "task": {
+   "cube_size": 0.05,
+   "cube_mass": 0.1,
+   "friction": 1.0,
+   "region_x": [
+    0.35,
+    0.65
+   ],
+   "region_y": [
+    -0.25,
+    0.25
+   ],
+   "region_yaw": [
+    -0.7853981633974483,
+    0.7853981633974483
+   ],
+   "pregrasp_height": 0.1,
+   "lift_height": 0.15,
+   "success_height": 0.1,
+   "success_radius": 0.02,
+   "gripper_open": 0.04,
+   "gripper_closed": 0.0,
+   "durations": {
+    "settle": 0.2,
+    "pregrasp": 2.0,
+    "descend": 1.0,
+    "close": 0.8,
+    "lift": 1.2,
+    "hold": 1.0
+   },
+   "physics_dt": 0.002,
+   "control_dt": 0.02
+  }
+ },
+ "git": {
+  "commit": "8528b358d8aae37b0ef8b6979c2b75c115300660",
+  "code_dirty": true,
+  "code_paths": [
+   "src",
+   "tools",
+   "assets/franka_emika_panda",
+   "pyproject.toml",
+   "uv.lock"
+  ]
+ },
+ "assets": {
+  "panda_mjcf": {
+   "path": "assets/franka_emika_panda/panda.xml",
+   "sha256": "c047a49f3c770ff2393e2a74f7e0fbd9d99080a305407254f8ff53ac053cde3b"
+  }
+ },
+ "versions": {
+  "python": "3.12.13",
+  "numpy": "2.5.5",
+  "importer_mjcf": "3.13.0",
+  "isaacsim": "6.2.0.0",
+  "isaacsim-kernel": "6.2.0.0"
+ },
+ "platform": "Windows-11-10.0.26300-SP0",
+ "host": {
+  "cpu": "AMD Ryzen AI 7 350 w/ Radeon 860M",
+  "numpy_simd": {
+   "baseline": [
+    "X86_V2"
+   ],
+   "found": [
+    "X86_V3"
+   ]
+  },
+  "blas": null,
+  "npy_disable_cpu_features": null,
+  "openblas_coretype": null
+ },
+ "simulator_settings": {
+  "physics_dt": 0.002,
+  "device": "cpu",
+  "solver": "TGS",
+  "articulation_solver_iterations": {
+   "authored": {
+    "position": 32,
+    "velocity": 1,
+    "authored": true
+   },
+   "readback": {
+    "position": 32,
+    "velocity": 1
+   }
+  },
+  "articulation_self_collisions": true,
+  "substeps": 10,
+  "fixups": true,
+  "fresh_scene_per_episode": true,
+  "fixup_changes": [
+   {
+    "joint": "finger_joint1",
+    "before": {
+     "stiffness": 0.0,
+     "damping": 0.0,
+     "maxForce": Infinity,
+     "armature": 0.0
+    },
+    "after": {
+     "stiffness": 50.0,
+     "damping": 6.0,
+     "maxForce": 50.0,
+     "armature": 0.1
+    },
+    "spec": {
+     "joint": "finger_joint1",
+     "kind": "linear",
+     "stiffness": 50.0,
+     "damping": 6.0,
+     "servo_damping": 5.0,
+     "passive_damping": 1.0,
+     "max_force": 50.0,
+     "armature": 0.1,
+     "source": "actuator actuator8 on tendon split (coef 0.5)"
+    }
+   },
+   {
+    "joint": "finger_joint2",
+    "before": {
+     "stiffness": 0.0,
+     "damping": 0.0,
+     "maxForce": Infinity,
+     "armature": 0.0
+    },
+    "after": {
+     "stiffness": 50.0,
+     "damping": 6.0,
+     "maxForce": 50.0,
+     "armature": 0.1
+    },
+    "spec": {
+     "joint": "finger_joint2",
+     "kind": "linear",
+     "stiffness": 50.0,
+     "damping": 6.0,
+     "servo_damping": 5.0,
+     "passive_damping": 1.0,
+     "max_force": 50.0,
+     "armature": 0.1,
+     "source": "actuator actuator8 on tendon split (coef 0.5)"
+    }
+   },
+   {
+    "joint": "joint7",
+    "before": {
+     "stiffness": 2000.0,
+     "damping": 200.0,
+     "maxForce": 12.0,
+     "armature": 0.0
+    },
+    "after": {
+     "stiffness": 34.90658503988659,
+     "damping": 3.5081117965086026,
+     "maxForce": 12.0,
+     "armature": 0.1
+    },
+    "spec": {
+     "joint": "joint7",
+     "kind": "angular",
+     "stiffness": 2000.0,
+     "damping": 201.0,
+     "servo_damping": 200.0,
+     "passive_damping": 1.0,
+     "max_force": 12.0,
+     "armature": 0.1,
+     "source": "actuator actuator7"
+    }
+   },
+   {
+    "joint": "joint6",
+    "before": {
+     "stiffness": 2000.0,
+     "damping": 200.0,
+     "maxForce": 12.0,
+     "armature": 0.0
+    },
+    "after": {
+     "stiffness": 34.90658503988659,
+     "damping": 3.5081117965086026,
+     "maxForce": 12.0,
+     "armature": 0.1
+    },
+    "spec": {
+     "joint": "joint6",
+     "kind": "angular",
+     "stiffness": 2000.0,
+     "damping": 201.0,
+     "servo_damping": 200.0,
+     "passive_damping": 1.0,
+     "max_force": 12.0,
+     "armature": 0.1,
+     "source": "actuator actuator6"
+    }
+   },
+   {
+    "joint": "joint5",
+    "before": {
+     "stiffness": 2000.0,
+     "damping": 200.0,
+     "maxForce": 12.0,
+     "armature": 0.0
+    },
+    "after": {
+     "stiffness": 34.90658503988659,
+     "damping": 3.5081117965086026,
+     "maxForce": 12.0,
+     "armature": 0.1
+    },
+    "spec": {
+     "joint": "joint5",
+     "kind": "angular",
+     "stiffness": 2000.0,
+     "damping": 201.0,
+     "servo_damping": 200.0,
+     "passive_damping": 1.0,
+     "max_force": 12.0,
+     "armature": 0.1,
+     "source": "actuator actuator5"
+    }
+   },
+   {
+    "joint": "joint4",
+    "before": {
+     "stiffness": 3500.0,
+     "damping": 350.0,
+     "maxForce": 87.0,
+     "armature": 0.0
+    },
+    "after": {
+     "stiffness": 61.086523819801535,
+     "damping": 6.126105674500097,
+     "maxForce": 87.0,
+     "armature": 0.1
+    },
+    "spec": {
+     "joint": "joint4",
+     "kind": "angular",
+     "stiffness": 3500.0,
+     "damping": 351.0,
+     "servo_damping": 350.0,
+     "passive_damping": 1.0,
+     "max_force": 87.0,
+     "armature": 0.1,
+     "source": "actuator actuator4"
+    }
+   },
+   {
+    "joint": "joint3",
+    "before": {
+     "stiffness": 3500.0,
+     "damping": 350.0,
+     "maxForce": 87.0,
+     "armature": 0.0
+    },
+    "after": {
+     "stiffness": 61.086523819801535,
+     "damping": 6.126105674500097,
+     "maxForce": 87.0,
+     "armature": 0.1
+    },
+    "spec": {
+     "joint": "joint3",
+     "kind": "angular",
+     "stiffness": 3500.0,
+     "damping": 351.0,
+     "servo_damping": 350.0,
+     "passive_damping": 1.0,
+     "max_force": 87.0,
+     "armature": 0.1,
+     "source": "actuator actuator3"
+    }
+   },
+   {
+    "joint": "joint2",
+    "before": {
+     "stiffness": 4500.0,
+     "damping": 450.0,
+     "maxForce": 87.0,
+     "armature": 0.0
+    },
+    "after": {
+     "stiffness": 78.53981633974483,
+     "damping": 7.871434926494426,
+     "maxForce": 87.0,
+     "armature": 0.1
+    },
+    "spec": {
+     "joint": "joint2",
+     "kind": "angular",
+     "stiffness": 4500.0,
+     "damping": 451.0,
+     "servo_damping": 450.0,
+     "passive_damping": 1.0,
+     "max_force": 87.0,
+     "armature": 0.1,
+     "source": "actuator actuator2"
+    }
+   },
+   {
+    "joint": "joint1",
+    "before": {
+     "stiffness": 4500.0,
+     "damping": 450.0,
+     "maxForce": 87.0,
+     "armature": 0.0
+    },
+    "after": {
+     "stiffness": 78.53981633974483,
+     "damping": 7.871434926494426,
+     "maxForce": 87.0,
+     "armature": 0.1
+    },
+    "spec": {
+     "joint": "joint1",
+     "kind": "angular",
+     "stiffness": 4500.0,
+     "damping": 451.0,
+     "servo_damping": 450.0,
+     "passive_damping": 1.0,
+     "max_force": 87.0,
+     "armature": 0.1,
+     "source": "actuator actuator1"
+    }
+   }
+  ],
+  "material": {
+   "static": 1.0,
+   "dynamic": 1.0,
+   "restitution": 0.0,
+   "bound_to": [
+    "/World/panda",
+    "/World/floor",
+    "/World/cube"
+   ]
+  },
+  "imported_physics_materials": [
+   {
+    "prim": "/World/panda/Geometry/link0/link1/link2/link3/link4/link5/link6/link7/hand/left_finger/finger_0_1",
+    "material": "/World/panda/Physics/PhysicsMaterial",
+    "static": 1.0,
+    "dynamic": 1.0
+   },
+   {
+    "prim": "/World/panda/Geometry/link0/link1/link2/link3/link4/link5/link6/link7/hand/left_finger/Box",
+    "material": "/World/panda/Physics/PhysicsMaterial",
+    "static": 1.0,
+    "dynamic": 1.0
+   },
+   {
+    "prim": "/World/panda/Geometry/link0/link1/link2/link3/link4/link5/link6/link7/hand/left_finger/Box_1",
+    "material": "/World/panda/Physics/PhysicsMaterial",
+    "static": 1.0,
+    "dynamic": 1.0
+   },
+   {
+    "prim": "/World/panda/Geometry/link0/link1/link2/link3/link4/link5/link6/link7/hand/left_finger/Box_2",
+    "material": "/World/panda/Physics/PhysicsMaterial",
+    "static": 1.0,
+    "dynamic": 1.0
+   },
+   {
+    "prim": "/World/panda/Geometry/link0/link1/link2/link3/link4/link5/link6/link7/hand/left_finger/Box_3",
+    "material": "/World/panda/Physics/PhysicsMaterial",
+    "static": 1.0,
+    "dynamic": 1.0
+   },
+   {
+    "prim": "/World/panda/Geometry/link0/link1/link2/link3/link4/link5/link6/link7/hand/left_finger/Box_4",
+    "material": "/World/panda/Physics/PhysicsMaterial",
+    "static": 1.0,
+    "dynamic": 1.0
+   },
+   {
+    "prim": "/World/panda/Geometry/link0/link1/link2/link3/link4/link5/link6/link7/hand/right_finger/finger_0_1",
+    "material": "/World/panda/Physics/PhysicsMaterial",
+    "static": 1.0,
+    "dynamic": 1.0
+   },
+   {
+    "prim": "/World/panda/Geometry/link0/link1/link2/link3/link4/link5/link6/link7/hand/right_finger/Box",
+    "material": "/World/panda/Physics/PhysicsMaterial",
+    "static": 1.0,
+    "dynamic": 1.0
+   },
+   {
+    "prim": "/World/panda/Geometry/link0/link1/link2/link3/link4/link5/link6/link7/hand/right_finger/Box_1",
+    "material": "/World/panda/Physics/PhysicsMaterial",
+    "static": 1.0,
+    "dynamic": 1.0
+   },
+   {
+    "prim": "/World/panda/Geometry/link0/link1/link2/link3/link4/link5/link6/link7/hand/right_finger/Box_2",
+    "material": "/World/panda/Physics/PhysicsMaterial",
+    "static": 1.0,
+    "dynamic": 1.0
+   },
+   {
+    "prim": "/World/panda/Geometry/link0/link1/link2/link3/link4/link5/link6/link7/hand/right_finger/Box_3",
+    "material": "/World/panda/Physics/PhysicsMaterial",
+    "static": 1.0,
+    "dynamic": 1.0
+   },
+   {
+    "prim": "/World/panda/Geometry/link0/link1/link2/link3/link4/link5/link6/link7/hand/right_finger/Box_4",
+    "material": "/World/panda/Physics/PhysicsMaterial",
+    "static": 1.0,
+    "dynamic": 1.0
+   },
+   {
+    "prim": "/World/panda/Geometry/link0/link1/link2/link3/link4/link5/link6/link7/hand/hand_c",
+    "material": "/World/panda/Physics/PhysicsMaterial",
+    "static": 1.0,
+    "dynamic": 1.0
+   },
+   {
+    "prim": "/World/panda/Geometry/link0/link1/link2/link3/link4/link5/link6/link7/link7_c",
+    "material": "/World/panda/Physics/PhysicsMaterial",
+    "static": 1.0,
+    "dynamic": 1.0
+   },
+   {
+    "prim": "/World/panda/Geometry/link0/link1/link2/link3/link4/link5/link6/link6_c",
+    "material": "/World/panda/Physics/PhysicsMaterial",
+    "static": 1.0,
+    "dynamic": 1.0
+   },
+   {
+    "prim": "/World/panda/Geometry/link0/link1/link2/link3/link4/link5/link5_c0",
+    "material": "/World/panda/Physics/PhysicsMaterial",
+    "static": 1.0,
+    "dynamic": 1.0
+   },
+   {
+    "prim": "/World/panda/Geometry/link0/link1/link2/link3/link4/link5/link5_c1",
+    "material": "/World/panda/Physics/PhysicsMaterial",
+    "static": 1.0,
+    "dynamic": 1.0
+   },
+   {
+    "prim": "/World/panda/Geometry/link0/link1/link2/link3/link4/link5/link5_c2",
+    "material": "/World/panda/Physics/PhysicsMaterial",
+    "static": 1.0,
+    "dynamic": 1.0
+   },
+   {
+    "prim": "/World/panda/Geometry/link0/link1/link2/link3/link4/link4_c",
+    "material": "/World/panda/Physics/PhysicsMaterial",
+    "static": 1.0,
+    "dynamic": 1.0
+   },
+   {
+    "prim": "/World/panda/Geometry/link0/link1/link2/link3/link3_c",
+    "material": "/World/panda/Physics/PhysicsMaterial",
+    "static": 1.0,
+    "dynamic": 1.0
+   },
+   {
+    "prim": "/World/panda/Geometry/link0/link1/link2/link2_c",
+    "material": "/World/panda/Physics/PhysicsMaterial",
+    "static": 1.0,
+    "dynamic": 1.0
+   },
+   {
+    "prim": "/World/panda/Geometry/link0/link1/link1_c",
+    "material": "/World/panda/Physics/PhysicsMaterial",
+    "static": 1.0,
+    "dynamic": 1.0
+   },
+   {
+    "prim": "/World/panda/Geometry/link0/link0_c",
+    "material": "/World/panda/Physics/PhysicsMaterial",
+    "static": 1.0,
+    "dynamic": 1.0
+   }
+  ],
+  "gravity": [
+   0.0,
+   0.0,
+   -9.81
+  ]
+ },
+ "git_at_start": {
+  "commit": "8528b358d8aae37b0ef8b6979c2b75c115300660",
+  "code_dirty": true,
+  "code_paths": [
+   "src",
+   "tools",
+   "assets/franka_emika_panda",
+   "pyproject.toml",
+   "uv.lock"
+  ]
+ }
+}

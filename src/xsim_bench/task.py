@@ -65,3 +65,74 @@ def sample_poses(spec: TaskSpec, n: int, seed: int) -> np.ndarray:
     lo = np.array([spec.region_x[0], spec.region_y[0], spec.region_yaw[0]])
     hi = np.array([spec.region_x[1], spec.region_y[1], spec.region_yaw[1]])
     return rng.uniform(lo, hi, size=(n, 3))
+
+
+@dataclass(frozen=True)
+class ObstacleSpec:
+    center: tuple[float, float, float] = (0.50, 0.0, 0.08)
+    half_extents: tuple[float, float, float] = (0.15, 0.015, 0.08)
+
+
+@dataclass(frozen=True)
+class PickPlaceSpec:
+    object_shape: str = "cube"  # "cube" | "cylinder" | "box"
+    # cube: (0.05, 0.05, 0.05); cylinder: (radius, radius, height) -> (0.025, 0.025, 0.07);
+    # box: full side lengths (0.04, 0.07, 0.05)
+    object_dims: tuple[float, float, float] = (0.05, 0.05, 0.05)
+    object_mass: float = 0.1
+    friction: float = 1.0
+    pick_region_x: tuple[float, float] = (0.42, 0.58)
+    pick_region_y: tuple[float, float] = (-0.22, -0.11)
+    pick_region_yaw: tuple[float, float] = (-np.pi / 4, np.pi / 4)
+    place_xy: tuple[float, float] = (0.50, 0.17)
+    obstacle: ObstacleSpec | None = ObstacleSpec()
+    pregrasp_height: float = 0.10
+    lift_height: float = 0.12  # naive straight transit at this height collides with 0.16 m barrier
+    place_clearance: float = 0.002
+    place_radius: float = 0.035
+    gripper_open: float = 0.04
+    gripper_closed: float = 0.0
+    physics_dt: float = 0.002
+    control_dt: float = 0.02
+
+    @property
+    def object_height(self) -> float:
+        return float(self.object_dims[2])
+
+    @property
+    def cube_half(self) -> float:
+        return 0.5 * self.object_height
+
+    @property
+    def cube_size(self) -> float:
+        return self.object_height
+
+    @property
+    def cube_mass(self) -> float:
+        return float(self.object_mass)
+
+    def to_dict(self) -> dict:
+        d = asdict(self)
+        d["pick_region_x"] = list(self.pick_region_x)
+        d["pick_region_y"] = list(self.pick_region_y)
+        d["pick_region_yaw"] = list(self.pick_region_yaw)
+        d["place_xy"] = list(self.place_xy)
+        return d
+
+
+def default_dims_for_shape(shape: str) -> tuple[float, float, float]:
+    if shape == "cube":
+        return (0.05, 0.05, 0.05)
+    if shape == "cylinder":
+        return (0.025, 0.025, 0.07)
+    if shape == "box":
+        return (0.04, 0.07, 0.05)
+    raise ValueError(f"Unknown object shape {shape!r}")
+
+
+def sample_pick_poses(spec: PickPlaceSpec, n: int, seed: int) -> np.ndarray:
+    """(n, 3) object pick poses (x, y, yaw) drawn uniformly from the pick zone."""
+    rng = np.random.default_rng(seed)
+    lo = np.array([spec.pick_region_x[0], spec.pick_region_y[0], spec.pick_region_yaw[0]])
+    hi = np.array([spec.pick_region_x[1], spec.pick_region_y[1], spec.pick_region_yaw[1]])
+    return rng.uniform(lo, hi, size=(n, 3))

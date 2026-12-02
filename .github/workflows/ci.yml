@@ -19,10 +19,19 @@ jobs:
       - uses: astral-sh/setup-uv@v10.4.0
       - name: Install
         run: uv sync --locked
+      - name: Install headless GL (Linux)
+        if: runner.os == 'Linux'
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq libosmesa6
       - name: Unit tests
+        env:
+          MUJOCO_GL: ${{ runner.os == 'Linux' && 'osmesa' || '' }}
         run: uv run pytest -q
       - name: K1 (NumPy FK vs MuJoCo)
         run: uv run python -m xsim_bench.experiments.k1 --n 200 --seed 0 --tag ci
+      - name: V1 (MuJoCo camera & depth unprojection parity)
+        env:
+          MUJOCO_GL: ${{ runner.os == 'Linux' && 'osmesa' || '' }}
+        run: uv run python -m xsim_bench.experiments.v1 --backend mujoco --n 10 --seed 0 --tag ci
       - name: R1 (MuJoCo determinism, 20 episodes x 2)
         run: uv run python -m xsim_bench.experiments.x1 --backend mujoco --n 20 --seed 0 --repeat 2 --tag ci
       - uses: actions/upload-artifact@v7
@@ -101,19 +110,24 @@ jobs:
           apt-get install -y -qq \
             ros-jazzy-control-msgs \
             ros-jazzy-robot-state-publisher \
+            ros-jazzy-rclcpp-action \
+            ros-jazzy-ament-cmake-gtest \
+            ros-jazzy-sensor-msgs-py \
             python3-numpy \
             python3-pip \
             python3-pytest \
+            python3-yaml \
             python3-colcon-common-extensions
           /usr/bin/python3 -m pip install --break-system-packages --no-deps -q mujoco==3.12.0 -e "$GITHUB_WORKSPACE"
           /usr/bin/python3 -m pip install --break-system-packages -q absl-py "etils[epath]" glfw pyopengl typing-extensions
           /usr/bin/python3 -c "import mujoco"
-      - name: Build and test xsim_grasp_ros2
+      - name: Build and test xsim_grasp_ros2 & xsim_grasp_cpp
         shell: bash
         run: |
           source /opt/ros/jazzy/setup.bash
           mkdir -p /tmp/ros2_xsim_ws
           cd /tmp/ros2_xsim_ws
-          colcon build --base-paths "$GITHUB_WORKSPACE/ros2" --packages-select xsim_grasp_ros2 --cmake-args -DPython3_EXECUTABLE=/usr/bin/python3
-          colcon test --base-paths "$GITHUB_WORKSPACE/ros2" --packages-select xsim_grasp_ros2 --pytest-args -v -k "not flake8 and not pep257 and not copyright and not xmllint" --event-handlers console_direct+
+          colcon build --base-paths "$GITHUB_WORKSPACE/ros2" --packages-select xsim_grasp_ros2 xsim_grasp_cpp --cmake-args -DPython3_EXECUTABLE=/usr/bin/python3
+          colcon test --base-paths "$GITHUB_WORKSPACE/ros2" --packages-select xsim_grasp_ros2 xsim_grasp_cpp --pytest-args -v -k "not flake8 and not pep257 and not copyright and not xmllint" --event-handlers console_direct+
           colcon test-result --verbose
+          ./install/xsim_grasp_cpp/lib/xsim_grasp_cpp/benchmark_ik 100

@@ -238,3 +238,43 @@ OpenBLAS 커널은 마지막 실행부터 기록했다. 그 전 실행의 값은
 - MuJoCo: 약 21,000 physics steps/s (에피소드당 0.14 s)
 - Isaac Sim (PhysX CPU): 약 210 steps/s (에피소드당 14.6 s)
 - 두 값 모두 Python 제어 루프를 포함한다.
+
+---
+
+## v2.0 확장 실험 (V1 · V2 · M1 · C1 · SDG)
+
+### V1 — 카메라·깊이 역투영 교차 감사
+
+공통 `CameraSpec` (`640×480`, `fovy=45°`, `eye=(0.85, 0, 0.72)`, `lookat=(0.50, 0, 0.03)`)으로 MuJoCo `Renderer`와 Isaac Sim Replicator(`distance_to_image_plane` + `instance_id_segmentation`)에서 깊이 영상을 추출하고, 상단면 필터링(`z >= z_top - 8 mm`) + 2D OBB로 3D 포즈를 추정해 Ground-Truth와 비교했다.
+
+| 측정 | MuJoCo (`n=20`) | Isaac Sim (`n=10`) | 교차 비교 (`n=10`) |
+| :--- | ---: | ---: | ---: |
+| 위치 오차 p50 (max) | 0.270 mm (0.538 mm) | 0.054 mm (0.096 mm) | **0.147 mm** |
+| Yaw 오차 p50 | 0.202° | 0.118° | **0.000°** |
+
+초기 Isaac Sim 검증에서는 USD 카메라 기본 `clippingRange=(1.0, 1e6)` 때문에 ~0.77 m 거리의 큐브가 클리핑(`0/10`)되는 결함을 발견했고, `0.05 m`로 보정 및 `xsim.grasp.auditor` v2 감사 규칙에 편입했다.
+
+### V2 — 비전 기반 파지 & 민감도
+
+Oracle `cube_pose`를 차단하고 V1 추정 포즈만으로 `plan_grasp`를 실행했다.
+- **클린 비전:** MuJoCo **96/100 (96.0%, 95% CI 0.902–0.984, `vision_xy_err p50 0.12 mm`)**, Isaac Sim **20/20 (100%, 95% CI 0.839–1.000, `vision_xy_err p50 0.06 mm`)**.
+- **노이즈/캘리브레이션 스윕 (`4 × 5` 격자, 셀당 `n=20`):** 깊이 가우시안 노이즈 `σ ∈ {0, 1, 2, 5} mm`(+2% 드롭아웃) × Hand-Eye 바이어스 `{0, 2, 5, 10, 15} mm`에서 `19–20/20` 유지(80 mm 그리퍼 개구 여유가 50 mm 큐브 기준 ±15 mm까지 수동 정렬을 흡수).
+
+![V2 noise sensitivity](../results/v2/v2_noise_sensitivity.png)
+
+### M1 — 다중객체 Pick-and-Place & 충돌 회피
+
+3종 물체(Cube `5 cm`, Cylinder `r=2.5, h=7 cm`, Box `4×7×5 cm`)를 `0.16 m` 높이 중앙 분리벽 너머 목표 지점(`(0.50, 0.17)`)으로 이송했다(`n=15`/형상 MuJoCo, `n=3`/형상 Isaac Sim).
+- **직선 IK 기준선 (`use_rrt=False`):** MuJoCo **0/45 (충돌 45/45, 100% 장애물 충돌)**.
+- **수직 자세 제약 BiRRT + 단축 스무딩 (`use_rrt=True`):** `open` 직전까지 물체를 TCP 내 유지(`held_before_open`) 및 정립 배치까지 엄격 검증한 결과, MuJoCo **40/45 (`held_before_open` 43/45 = 95.6%, 충돌 0/45)** — Cube `14/15` (`place_err p50 11.90 mm`), Cylinder `15/15` (`9.11 mm`), Box `11/15` (`17.22 mm`, `tipped_over` 3건·`dropped_in_transit` 1건). Isaac Sim 6.2 교차 검증 **9/9 (100%, Cube 3/3 · Cylinder 3/3 · Box 3/3, 충돌 0/9)**.
+- **X2 경계 구간 오픈루프 vs 접촉 폐루프 제어 (`n=20`):** `μ=0.5, 0.1 kg`에서 `13/20 (0.65) → 14/20 (0.70)`, 슬립 p50 `19.04 → 18.34 mm` (`max_contact p50 2.85 N`); `μ=1.0, 0.2 kg`는 물리적 파지력 평형 한계(`~2.5 N` vs `1.96 N`)로 양쪽 모두 `4/20`.
+
+![M1 results](../results/m1/m1_pick_place.png)
+
+### C1 — Python vs C++20 DLS-IK 지연 벤치마크
+
+동일 1,000개 무작위 자세에 대한 DLS-IK 수렴(`1000/1000` 일치) 속도 비교([`tools/bench_c1.py`](../tools/bench_c1.py), `ros2/xsim_grasp_cpp/src/benchmark_ik.cpp`):
+- **Python (NumPy):** `p50 10,629.3 µs`, `mean 11,561.2 µs`, `p95 21,278.4 µs`, `86.5 Hz`
+- **C++20 (`xsim_grasp_cpp`):** `p50 13.74 µs`, `mean 19.72 µs`, `p95 25.51 µs`, `50,714.3 Hz` (**`773.5×` p50 가속**)
+
+![C1 latency comparison](../results/c1/cpp_vs_python_latency.png)

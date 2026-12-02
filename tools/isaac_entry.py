@@ -19,7 +19,7 @@ import sys
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[1]
-COMMANDS = ("convert", "a1", "k1", "x1", "x2", "render", "audit_ext")
+COMMANDS = ("convert", "a1", "k1", "x1", "x2", "render", "audit_ext", "v1", "v2", "m1", "sdg")
 
 
 def main() -> int:
@@ -51,6 +51,14 @@ def main() -> int:
             from xsim_bench.isaac.render import main as run
         elif command == "audit_ext":
             from xsim_bench.isaac.audit_ext import main as run
+        elif command == "v1":
+            from xsim_bench.experiments.v1 import main as run
+        elif command == "v2":
+            from xsim_bench.experiments.v2 import main as run
+        elif command == "m1":
+            from xsim_bench.experiments.m1 import main as run
+        elif command == "sdg":
+            from xsim_bench.perception.sdg import main as run
         else:
             from xsim_bench.experiments.x1 import main as run
         run(args)

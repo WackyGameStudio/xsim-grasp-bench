@@ -25,7 +25,13 @@ def main(argv: list[str] | None = None) -> None:
         sys.path.insert(0, str(EXT_ROOT))
 
     import isaacsim.core.experimental.utils.stage as stage_utils
-    from xsim.grasp.auditor.logic import apply_stage_fixups
+    from pxr import Gf, UsdGeom, UsdPhysics, UsdShade
+    from xsim.grasp.auditor.logic import apply_stage_fixups, audit_full_stage
+
+    from ..kinematics.mjcf import load_mjcf
+    from ..perception.camera import DEFAULT_CAMERA
+    from ..task import TaskSpec
+    from .scene import CUBE, FLOOR, build_stage
 
     if not PANDA_USD.is_file():
         convert()
@@ -41,3 +47,45 @@ def main(argv: list[str] | None = None) -> None:
 
     write_json(args.out, report)
     print(f"audit_ext verified: changes={report['changes_count']}, mismatches {before_bad} -> {after_bad}")
+
+    # v2 Full Scene Audit: joints + camera near-clipping defect + collisions/materials
+    spec = TaskSpec()
+    model = load_mjcf(PANDA_MJCF)
+    build_stage(spec, PANDA_USD, model, fixups=True, device="cpu")
+    import omni.usd
+
+    stage2 = omni.usd.get_context().get_stage()
+    cam_path = "/World/OverheadCamera"
+    cam_prim = UsdGeom.Camera.Define(stage2, cam_path)
+    cam_prim.CreateFocalLengthAttr(DEFAULT_CAMERA.usd_focal_length_mm())
+    cam_prim.CreateHorizontalApertureAttr(DEFAULT_CAMERA.horizontal_aperture_mm)
+    # Intentionally start with USD default 1.0 m near clip (would clip tabletop cube at 0.77 m)
+    cam_prim.CreateClippingRangeAttr(Gf.Vec2f(1.0, 1000000.0))
+
+    v2_before = audit_full_stage(
+        stage2,
+        "/World/panda",
+        model,
+        expected_cameras={cam_path: DEFAULT_CAMERA},
+        collision_roots=[FLOOR, CUBE],
+        expected_friction=spec.friction,
+    )
+    cam_prim.GetClippingRangeAttr().Set(Gf.Vec2f(0.05, 10.0))
+    v2_after = audit_full_stage(
+        stage2,
+        "/World/panda",
+        model,
+        expected_cameras={cam_path: DEFAULT_CAMERA},
+        collision_roots=[FLOOR, CUBE],
+        expected_friction=spec.friction,
+    )
+    if v2_before["mismatches"] <= 0 or v2_after["mismatches"] != 0:
+        raise RuntimeError(
+            f"Expected v2 mismatches > 0 -> 0, got {v2_before['mismatches']} -> {v2_after['mismatches']}"
+        )
+    v2_out = RESULTS_DIR / "ext" / "audit_ext_v2_verify.json"
+    write_json(v2_out, {"before": v2_before, "after": v2_after})
+    print(
+        f"audit_ext v2 verified: total={v2_after['total']} attributes, "
+        f"mismatches {v2_before['mismatches']} -> {v2_after['mismatches']}"
+    )

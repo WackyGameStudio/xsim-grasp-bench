@@ -1,0 +1,23 @@
+{
+ "schema": "xsim-sdg/v1",
+ "backend": "mujoco",
+ "shape": "cube",
+ "frames": 15,
+ "valid_masks": 15,
+ "valid_estimates": 15,
+ "camera": {
+  "width": 640,
+  "height": 480,
+  "fovy_deg": 45.0,
+  "eye": [
+   0.85,
+   0.0,
+   0.72
+  ],
+  "lookat": [
+   0.5,
+   0.0,
+   0.03
+  ]
+ }
+}

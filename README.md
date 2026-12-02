@@ -59,6 +59,26 @@ common Python (numpy only): MJCF reader · FK/Jacobian · DLS IK · open-loop pi
 - **ROS 2 Jazzy 연동 (`xsim_grasp_ros2`)** ([docs/ros2.md](docs/ros2.md)): `panda.xml`과 `1e-6 m` 이내로 일치하는 URDF + `robot_state_publisher`, `/joint_states`, `FollowJointTrajectory` Action 서버/클라이언트(`ros2/xsim_grasp_ros2/`)를 구축해 Ubuntu 24.04 `ros2-jazzy` CI 및 `ros2 bag`으로 검증했다.
 - **설계 기록**: [docs/adr.md](docs/adr.md)
 
+### v2.0 확장 (비전 지각 · 다중객체/장애물 BiRRT · 폐루프 접촉 제어 · C++20 ROS 2 · Kit QA v2 · SDG)
+
+| 모듈 / 실험 | 결과 | 상세 |
+| :--- | :--- | :--- |
+| **V1** 카메라·깊이 역투영 교차 감사 | 상단면 필터링 기반 3D 포즈 추정 오차: MuJoCo **p50 0.270 mm / 0.202°** (`n=20`), Isaac Sim **p50 0.054 mm / 0.118°** (`n=10`), 시뮬레이터 간 역투영 차이 **p50 0.147 mm / 0.000°**. USD 기본 near-clip(1.0 m) 결함 규명 및 0.05 m 보정 | [V1](docs/experiments.md#v1--카메라깊이-역투영-교차-감사) |
+| **V2** 비전 폐루프 파지 & 노이즈 민감도 | Oracle `cube_pose` 없이 RGB-D 추정만으로 파지: MuJoCo **96/100 (96.0%, xy_err p50 0.12 mm)**, Isaac Sim **20/20 (100%, xy_err p50 0.06 mm)**. 깊이 노이즈(`0–5 mm`) × Hand-Eye 바이어스(`0–15 mm`) 20셀 스윕으로 80 mm 개구 여유 내 강건성 확인 | [V2](docs/experiments.md#v2--비전-기반-파지--민감도) |
+| **M1** 다중객체 Pick-and-Place & BiRRT | 3종 물체(Cube·Cylinder·Box) + `0.16 m` 중앙 장애물: 직선 IK 기준선 **0/45 (충돌 45/45)** vs 수직 자세 제약 BiRRT **MuJoCo 40/45 (88.9%, `open` 직전 파지 유지 43/45 = 95.6%, 충돌 0/45)** · **Isaac Sim 9/9 (100%, 충돌 0/9)**, 배치 오차 p50 `9.1–17.2 mm`. X2 경계(`μ=0.5, 0.1 kg`) 폐루프 접촉 제어: `13/20 → 14/20` (`max_contact p50 2.85 N`) | [M1](docs/experiments.md#m1--다중객체-pick-and-place--충돌-회피) |
+| **C1** C++20 ROS 2 실시간 제어 & MoveIt 2 | `ros2/xsim_grasp_cpp` (C++20 FK/Jacobian/DLS-IK + 200 Hz 노드 + `gtest` 3/3) + `PointCloud2` 비전 파이프라인 + MoveIt 2 설정(`config/moveit/`). 1,000회 IK 지연: Python **p50 10,629 µs (86.5 Hz)** vs C++20 **p50 13.74 µs (50,714 Hz, 773.5× 가속)**. WSL2 비전→C++→`FollowJointTrajectory` E2E (`0.486 ms` 계획, `ros2 bag` 537 msgs) | [docs/ros2.md](docs/ros2.md) |
+| **Kit Ext v2 & SDG** | `xsim.grasp.auditor`에 카메라 near-clip·충돌/마찰 감사 추가(47개 항목 `1 → 0` 불일치, [audit_ext_v2_verify.json](results/ext/audit_ext_v2_verify.json)). `xsim-sdg/v1` 스키마로 MuJoCo 15/15·Isaac Sim 5/5 RGB-D+Mask+3D BBox 데이터셋 출력 | [docs/kit_extension.md](docs/kit_extension.md) |
+
+![V2 vision-in-the-loop grasp](docs/media/v2_vision_grasp.gif)
+
+![M1 obstacle avoidance pick-and-place](docs/media/m1_pick_place_obstacle.gif)
+
+![M1 results](results/m1/m1_pick_place.png)
+
+![C1 latency comparison](results/c1/cpp_vs_python_latency.png)
+
+![V2 sensitivity](results/v2/v2_noise_sensitivity.png)
+
 ![Isaac Sim 6.2 Live Kit Extension audit before vs after fixups](docs/images/kit_ext_audit_before_after.png)
 
 ![ROS 2 Jazzy FollowJointTrajectory grasp replay](docs/media/ros2_panda_grasp.gif)

@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from concurrent.futures import ThreadPoolExecutor
 import json
 import threading
 from typing import Sequence
@@ -12,11 +13,13 @@ from rclpy.action import ActionServer, CancelResponse, GoalResponse
 from rclpy.callback_groups import ReentrantCallbackGroup
 from rclpy.executors import MultiThreadedExecutor
 from rclpy.node import Node
-from sensor_msgs.msg import JointState
+from sensor_msgs.msg import CameraInfo, JointState, PointCloud2
+from std_msgs.msg import Header
 from trajectory_msgs.msg import JointTrajectoryPoint
 
 from xsim_bench.backends.mujoco_backend import MujocoBackend
 from xsim_bench.kinematics import KinematicTree, load_mjcf
+from xsim_bench.perception import DEFAULT_CAMERA, estimate_object_pose, unproject_depth
 from xsim_bench.robot import ARM_JOINTS, FINGER_JOINTS, HOME_Q, PANDA_MJCF, TCP_BODY, TCP_OFFSET
 from xsim_bench.task import TaskSpec
 
@@ -32,6 +35,7 @@ class PandaSimNode(Node):
         self.declare_parameter("cube_y", 0.00)
         self.declare_parameter("cube_yaw", 0.00)
         self.declare_parameter("publish_hz", 20.0)
+        self.declare_parameter("publish_camera", False)
 
         self.spec = TaskSpec()
         self.backend = MujocoBackend(self.spec)
@@ -49,6 +53,13 @@ class PandaSimNode(Node):
         self.cb_group = ReentrantCallbackGroup()
         self.joint_pub = self.create_publisher(JointState, "/joint_states", 10)
         self.cube_pub = self.create_publisher(PoseStamped, "/cube_pose", 10)
+        self.publish_camera = bool(self.get_parameter("publish_camera").value)
+        self._gl_executor = ThreadPoolExecutor(max_workers=1) if self.publish_camera else None
+        if self.publish_camera:
+            self.cam_info_pub = self.create_publisher(CameraInfo, "/camera/camera_info", 10)
+            self.pc_pub = self.create_publisher(PointCloud2, "/camera/points", 10)
+            self.det_pose_pub = self.create_publisher(PoseStamped, "/detected_object_pose", 10)
+        self._vision_tick = 0
 
         self.action_server = ActionServer(
             self,
@@ -96,9 +107,49 @@ class PandaSimNode(Node):
         pose.pose.orientation.z = float(state.cube_quat[3])
         self.cube_pub.publish(pose)
 
+    def _publish_vision_locked(self, stamp) -> None:
+        from sensor_msgs_py import point_cloud2
+
+        # MuJoCo's OpenGL/GLX context must always be accessed from the single thread that created it.
+        frame = self._gl_executor.submit(self.backend.render_rgbd, DEFAULT_CAMERA).result()
+        h, w = frame.depth_m.shape
+        ci = CameraInfo()
+        ci.header.stamp = stamp
+        ci.header.frame_id = "overhead_camera_optical_frame"
+        ci.width = w
+        ci.height = h
+        ci.distortion_model = "plumb_bob"
+        ci.d = [0.0, 0.0, 0.0, 0.0, 0.0]
+        K = frame.K
+        ci.k = [float(v) for v in K.reshape(-1)]
+        ci.r = [1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0]
+        ci.p = [float(K[0, 0]), 0.0, float(K[0, 2]), 0.0, 0.0, float(K[1, 1]), float(K[1, 2]), 0.0, 0.0, 0.0, 1.0, 0.0]
+        self.cam_info_pub.publish(ci)
+
+        pts = unproject_depth(frame.depth_m, frame.K, frame.T_world_opt, mask=frame.mask)
+        if pts.shape[0] > 0:
+            hdr = Header(stamp=stamp, frame_id="link0")
+            self.pc_pub.publish(point_cloud2.create_cloud_xyz32(hdr, pts.astype(np.float32).tolist()))
+
+        est = estimate_object_pose(frame, object_height=self.spec.cube_size, shape="cube")
+        if est.valid:
+            det = PoseStamped()
+            det.header.stamp = stamp
+            det.header.frame_id = "link0"
+            det.pose.position.x = float(est.pos[0])
+            det.pose.position.y = float(est.pos[1])
+            det.pose.position.z = float(est.pos[2])
+            det.pose.orientation.w = float(np.cos(0.5 * est.yaw))
+            det.pose.orientation.z = float(np.sin(0.5 * est.yaw))
+            self.det_pose_pub.publish(det)
+
     def publish_state(self) -> None:
         with self.lock:
             self._publish_state_locked()
+            if self.publish_camera:
+                self._vision_tick += 1
+                if self._vision_tick == 1 or self._vision_tick % 10 == 0:
+                    self._publish_vision_locked(self.get_clock().now().to_msg())
 
     def _map_point(self, joint_names: Sequence[str], pt: JointTrajectoryPoint, base_q: np.ndarray) -> np.ndarray:
         target = base_q.copy()
@@ -183,6 +234,8 @@ def main(args=None) -> None:
     except KeyboardInterrupt:
         pass
     finally:
+        if node._gl_executor is not None:
+            node._gl_executor.shutdown(wait=False)
         node.destroy_node()
         rclpy.shutdown()
 

@@ -1,0 +1,10 @@
+joint_limits:
+  joint1: {has_velocity_limits: true, max_velocity: 2.175, has_acceleration_limits: true, max_acceleration: 15.0}
+  joint2: {has_velocity_limits: true, max_velocity: 2.175, has_acceleration_limits: true, max_acceleration: 7.5}
+  joint3: {has_velocity_limits: true, max_velocity: 2.175, has_acceleration_limits: true, max_acceleration: 10.0}
+  joint4: {has_velocity_limits: true, max_velocity: 2.175, has_acceleration_limits: true, max_acceleration: 12.5}
+  joint5: {has_velocity_limits: true, max_velocity: 2.61, has_acceleration_limits: true, max_acceleration: 15.0}
+  joint6: {has_velocity_limits: true, max_velocity: 2.61, has_acceleration_limits: true, max_acceleration: 20.0}
+  joint7: {has_velocity_limits: true, max_velocity: 2.61, has_acceleration_limits: true, max_acceleration: 20.0}
+  finger_joint1: {has_velocity_limits: true, max_velocity: 0.2, has_acceleration_limits: false}
+  finger_joint2: {has_velocity_limits: true, max_velocity: 0.2, has_acceleration_limits: false}
