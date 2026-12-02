@@ -6,6 +6,8 @@
 1. **Audit Stage (`audit_stage`)**: Inspects every `UsdPhysics.RevoluteJoint` / `PrismaticJoint` under a robot prim (e.g., `/World/panda`), comparing authored `stiffness`, `damping`, `maxForce`, and `physxJoint:armature` against values recomputed from the source MJCF (`expected_drives`).
 2. **Apply MJCF Fixups (`apply_stage_fixups`)**: Overwrites mismatched drive gains (fixing the 57.3× `180/π` rad-to-degree importer error), adds `physxJoint:armature`, folds passive joint damping into drive damping, and authors per-finger drives for tendon-coupled grippers.
 
+![Isaac Sim 6.2 Live Kit Extension audit before vs after fixups](images/kit_ext_audit_before_after.png)
+
 ## Structure
 - `exts/xsim.grasp.auditor/config/extension.toml` — Kit manifest (`omni.usd`, `omni.ui`, module `xsim.grasp.auditor`)
 - `exts/xsim.grasp.auditor/xsim/grasp/auditor/logic.py` — Stage auditor and fixup runner

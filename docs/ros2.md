@@ -19,4 +19,6 @@ colcon test --base-paths /path/to/xsim-grasp-bench/ros2 --packages-select xsim_g
 colcon test-result --verbose
 ```
 
+![ROS 2 Jazzy FollowJointTrajectory grasp replay in MuJoCo](media/ros2_panda_grasp.gif)
+
 Verification summary: [results/ros2/e2e_summary.md](../results/ros2/e2e_summary.md).

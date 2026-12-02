@@ -59,6 +59,10 @@ common Python (numpy only): MJCF reader · FK/Jacobian · DLS IK · open-loop pi
 - **ROS 2 Jazzy 연동 (`xsim_grasp_ros2`)** ([docs/ros2.md](docs/ros2.md)): `panda.xml`과 `1e-6 m` 이내로 일치하는 URDF + `robot_state_publisher`, `/joint_states`, `FollowJointTrajectory` Action 서버/클라이언트(`ros2/xsim_grasp_ros2/`)를 구축해 Ubuntu 24.04 `ros2-jazzy` CI 및 `ros2 bag`으로 검증했다.
 - **설계 기록**: [docs/adr.md](docs/adr.md)
 
+![Isaac Sim 6.2 Live Kit Extension audit before vs after fixups](docs/images/kit_ext_audit_before_after.png)
+
+![ROS 2 Jazzy FollowJointTrajectory grasp replay](docs/media/ros2_panda_grasp.gif)
+
 ## 실행
 
 ```powershell
